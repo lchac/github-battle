@@ -1,11 +1,10 @@
 import React from 'react'
-import { fetchPopularRepos } from '../utils/api'
+import { fetchPopularRepos, getErrorMessage } from '../utils/api'
 import { FaUser, FaStar, FaCodeBranch, FaExclamationTriangle } from 'react-icons/fa'
 import Card from './Card'
 import Loading from './Loading'
 import Tooltip from './Tooltip'
 import { EPopularActionType, ILanguagesNavProps, IPopularState, IReposGridProps, LanguageKeys, languages, PopularAction } from '../types/popular'
-import { BasicError } from '../types/global'
 
 function LanguagesNav({ selected, onUpdateLanguage }: ILanguagesNavProps) {
     
@@ -82,7 +81,7 @@ function popularReducer(state: IPopularState, action: PopularAction): IPopularSt
     } else if (action.type === EPopularActionType.error) {
         return {
             ...state,
-            error: action?.error?.message
+            error: action.error
         }
     } else {
         throw new Error('That action type is not supported')
@@ -106,7 +105,7 @@ export default function Popular() {
 
             fetchPopularRepos(selectedLanguage)
                 .then(repos => dispatch({ type: EPopularActionType.success, selectedLanguage, repos }))
-                .catch((error: BasicError) => dispatch({ type: EPopularActionType.error, error }))
+                .catch((error: unknown) => dispatch({ type: EPopularActionType.error, error: getErrorMessage(error) }))
         }
     }, [fetchedLanguages, selectedLanguage])
 

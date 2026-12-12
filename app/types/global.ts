@@ -4,8 +4,3 @@ export enum ETheme {
 }
 
 export type ThemeType = ETheme.light | ETheme.dark
-
-export type BasicError = {
-    message?: string
-}
-

@@ -1,4 +1,4 @@
-import { BasicError } from "./global";
+import type { Repo } from '../schemas/github'
 
 export type LanguageKeys = 'All' | 'JavaScript' | 'Ruby' | 'Java' | 'CSS' | 'Python'
 export const languages: LanguageKeys[] = ['All', 'JavaScript', 'Ruby', 'Java', 'CSS', 'Python']
@@ -8,18 +8,7 @@ export interface ILanguagesNavProps {
     onUpdateLanguage: (language: LanguageKeys) => void
 }
 
-export interface IOwner {
-    login: string
-    avatar_url: string
-}
-
-export interface IRepo {
-    owner: IOwner
-    html_url: string
-    stargazers_count: number
-    forks: number
-    open_issues: number
-}
+export type IRepo = Repo
 
 export interface IReposGridProps {
     repos?: IRepo[]
@@ -35,7 +24,7 @@ export interface IPopularAction {
     type: PopularActionType
     selectedLanguage: LanguageKeys
     repos?: IRepo[]
-    error?: BasicError | null
+    error?: string
 }
 
 export type PopularAction = {
@@ -44,7 +33,7 @@ export type PopularAction = {
     repos?: IRepo[]
 } | {
     type: EPopularActionType.error
-    error: BasicError | null
+    error: string
     selectedLanguage?: never
 }
 

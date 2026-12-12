@@ -1,77 +1,110 @@
-import { IRepo } from "../types/popular"
-import { IPlayer } from "../types/results"
+import { z } from 'zod'
+import {
+    githubErrorSchema,
+    profileSchema,
+    searchReposResponseSchema,
+    userRepoSchema,
+    type Profile,
+    type Repo,
+    type UserRepo,
+} from '../schemas/github'
 
-function getErrorMsg(message: string, username: string) {
-    if (message === 'Not Found') {
-        return `${username} doesn't exist`
+const API_URL = 'https://api.github.com'
+
+export type Player = {
+    profile: Profile
+    score: number
+}
+
+function rateLimitMessage(res: Response): string | null {
+    const remaining = res.headers.get('x-ratelimit-remaining')
+    const reset = Number(res.headers.get('x-ratelimit-reset'))
+
+    if ((res.status !== 403 && res.status !== 429) || remaining !== '0') {
+        return null
     }
 
-    return message
+    const resetAt = Number.isFinite(reset) && reset > 0
+        ? ` Try again after ${new Date(reset * 1000).toLocaleTimeString()}.`
+        : ' Try again later.'
+
+    return `GitHub API rate limit reached (60 requests per hour).${resetAt}`
 }
 
-function getProfile (username: string) {
-    return fetch(`https://api.github.com/users/${username}`)
-        .then((res) => res.json())
-        .then((profile) => {
-            if (profile.message) {
-                throw new Error(getErrorMsg(profile.message, username))
-            }
+async function getJson<T>(url: string, schema: z.ZodType<T>, notFoundMessage?: string): Promise<T> {
+    const res = await fetch(url)
+    const body: unknown = await res.json().catch(() => null)
 
-            return profile
-        })
+    if (!res.ok) {
+        const limited = rateLimitMessage(res)
+        if (limited) throw new Error(limited)
+        if (res.status === 404 && notFoundMessage) throw new Error(notFoundMessage)
+
+        const apiError = githubErrorSchema.safeParse(body)
+        throw new Error(apiError.success ? apiError.data.message : `GitHub API error (${res.status})`)
+    }
+
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+        console.error('Unexpected GitHub response', url, z.prettifyError(parsed.error))
+        throw new Error('GitHub returned data in an unexpected format.')
+    }
+
+    return parsed.data
 }
 
-function getRepos(username: string) {
-    return fetch(`https://api.github.com/users/${username}/repos?per_page=100`)
-        .then((res) => res.json())
-        .then((repos) => {
-            if (repos.message) {
-                throw new Error(getErrorMsg(repos.message, username))
-            }
-
-            return repos
-        })
+function getProfile(username: string): Promise<Profile> {
+    return getJson(
+        `${API_URL}/users/${encodeURIComponent(username)}`,
+        profileSchema,
+        `${username} doesn't exist`,
+    )
 }
 
-function getStarCount(repos: Array<IRepo>) {
+function getRepos(username: string): Promise<UserRepo[]> {
+    return getJson(
+        `${API_URL}/users/${encodeURIComponent(username)}/repos?per_page=100`,
+        z.array(userRepoSchema),
+        `${username} doesn't exist`,
+    )
+}
+
+function getStarCount(repos: UserRepo[]): number {
     return repos.reduce((count, { stargazers_count }) => count + stargazers_count, 0)
 }
 
-function calculateScore(followers: number, repos: IRepo[]) {
-    return (followers * 3) + getStarCount(repos)
+function calculateScore(followers: number, repos: UserRepo[]): number {
+    return followers * 3 + getStarCount(repos)
 }
 
-function getUserData(player: string) {
-    return Promise.all([
-        getProfile(player),
-        getRepos(player)
-    ]).then(([profile, repos]) => ({
+async function getUserData(username: string): Promise<Player> {
+    const [profile, repos] = await Promise.all([getProfile(username), getRepos(username)])
+
+    return {
         profile,
-        score: calculateScore(profile.followers, repos)
-    }))
+        score: calculateScore(profile.followers, repos),
+    }
 }
 
-function sortPlayers(players: IPlayer[]): IPlayer[] {
-    return players.sort((a, b) => b.score - a.score)
+export async function battle(playerOne: string, playerTwo: string): Promise<[winner: Player, loser: Player]> {
+    const [one, two] = await Promise.all([getUserData(playerOne), getUserData(playerTwo)])
+
+    return one.score >= two.score ? [one, two] : [two, one]
 }
 
-export function battle(players: string[]) {
-    return Promise.all([
-        getUserData(players[0]),
-        getUserData(players[1])
-    ]).then((results) => sortPlayers(results))
+export async function fetchPopularRepos(language: string): Promise<Repo[]> {
+    const params = new URLSearchParams({
+        q: `stars:>1 language:${language}`,
+        sort: 'stars',
+        order: 'desc',
+        type: 'Repositories',
+    })
+
+    const { items } = await getJson(`${API_URL}/search/repositories?${params}`, searchReposResponseSchema)
+
+    return items
 }
 
-export function fetchPopularRepos(language: string) {
-    const endpoint = window.encodeURI(`https://api.github.com/search/repositories?q=stars:>1+language:${language}&sort=stars&order=desc&type=Repositories`);
-
-    return fetch(endpoint)
-        .then((res) => res.json())
-        .then((data) => {
-            if (!data.items){
-                throw new Error(data.message)
-            }
-
-            return data.items
-        });
+export function getErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : 'Something went wrong.'
 }

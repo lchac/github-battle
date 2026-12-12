@@ -1,20 +1,8 @@
-export interface IPlayerProfile {
-    avatar_url: string
-    html_url: string
-    login: string
-}
-export interface IProfile {
-    name: string
-    location: string
-    company: string
-    followers: number
-    following: number
-}
+import type { Profile } from '../schemas/github'
+import type { Player } from '../utils/api'
 
-export interface IPlayer {
-    score: number
-    profile: IPlayerProfile & IProfile
-}
+export type IProfile = Profile
+export type IPlayer = Player
 
 export interface IProfileListProps {
     profile?: IProfile
@@ -34,7 +22,7 @@ export enum EResultsActionType {
 
 export type ResultsAction = {
     type: EResultsActionType.error
-    message: string | null
+    message: string
     winner?: never
     loser?: never
 } | {

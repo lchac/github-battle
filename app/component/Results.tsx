@@ -1,5 +1,6 @@
 import React from 'react';
-import { battle } from '../utils/api'
+import { battle, getErrorMessage } from '../utils/api'
+import { battleParamsSchema } from '../schemas/battle'
 import { FaCompass, FaBriefcase, FaUsers, FaUserFriends, FaUser } from 'react-icons/fa'
 import Card from './Card'
 import Loading from './Loading'
@@ -72,21 +73,28 @@ export default function Results() {
             { winner: undefined, loser: undefined, error: null, loading: true }
         )
     const [searchParams] = useSearchParams()
-    const playerOne = searchParams.get('playerOne')
-    const playerTwo = searchParams.get('playerTwo')
+    const params = battleParamsSchema.safeParse({
+        playerOne: searchParams.get('playerOne'),
+        playerTwo: searchParams.get('playerTwo'),
+    })
+    const playerOne = params.success ? params.data.playerOne : null
+    const playerTwo = params.success ? params.data.playerTwo : null
 
     React.useEffect(() => {
+        if (playerOne === null || playerTwo === null) {
+            dispatch({ type: EResultsActionType.error, message: 'Pick two players to battle.' })
+            return
+        }
+
         let ignore = false
 
-        if (typeof playerOne === 'string' && typeof playerTwo === 'string') {
-            battle([playerOne, playerTwo])
-                .then(players => {
-                    if (!ignore) dispatch({ type: EResultsActionType.success, winner: players[0], loser: players[1] })
-                })
-                .catch((message: string) => {
-                    if (!ignore) dispatch({ type: EResultsActionType.error, message })
-                })
-        }
+        battle(playerOne, playerTwo)
+            .then(([winner, loser]) => {
+                if (!ignore) dispatch({ type: EResultsActionType.success, winner, loser })
+            })
+            .catch((error: unknown) => {
+                if (!ignore) dispatch({ type: EResultsActionType.error, message: getErrorMessage(error) })
+            })
 
         return () => {
             ignore = true
