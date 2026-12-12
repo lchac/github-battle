@@ -2,23 +2,9 @@
 
 Planned work after the modernization (see [product brief](product-brief.md)), in order. Take the top item first. When an item ships, delete it here and link its PR from the docs index or an ADR if it made a decision.
 
-Each audit produces a findings doc in `docs/` (for example `docs/security-audit.md`) and fixes in separate PRs. Each finding gets a severity (high, medium or low) and a fix or an accepted-risk note.
+Each audit produces a findings doc in `docs/` (like [`security-audit.md`](security-audit.md), shipped 2026-12-12 in #15, #17, #18 and #19) and fixes in separate PRs. Each finding gets a severity (high, medium or low) and a fix or an accepted-risk note.
 
-## 1. Security audit
-
-Why: the app renders data from a third-party API, ships to a public URL, and had credentials committed until recently.
-
-Scope:
-
-- Dependencies: `npm audit`, open Dependabot alerts, install scripts (`npm install-scripts ls`).
-- Secrets: scan the full git history (the removed OAuth `client_id`/`client_secret` from `e1da283` are still there). Decide whether to accept or rewrite history.
-- Untrusted data: URLs from GitHub (`html_url`, `avatar_url`) go into `href`/`src`. Check that schemas only accept `https:` URLs, since `z.url()` alone may allow `javascript:`.
-- HTTP headers on Netlify: there are no `_headers` today. Evaluate CSP, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`.
-- CI supply chain: workflow `permissions`, pinning Actions by commit SHA versus major tag, Dependabot coverage.
-
-Done when: findings doc merged, all high findings fixed, the rest fixed or accepted with a reason.
-
-## 2. Code audit
+## 1. Code audit
 
 Why: the code was migrated step by step. Check that it now reads as one consistent codebase before building features on it.
 
@@ -33,7 +19,7 @@ Scope:
 
 Done when: findings doc merged and agreed refactors done in small PRs.
 
-## 3. Accessibility audit
+## 2. Accessibility audit
 
 Why: no accessibility pass has been done. The target is WCAG 2.2 level AA.
 
@@ -48,18 +34,26 @@ Scope:
 
 Done when: findings doc merged, axe shows no serious or critical issues, and a manual keyboard pass is clean.
 
-## 4. Releases with release-please
+## 3. Releases with release-please
 
 Why: the footer shows the version from `package.json`, which stays `1.0.0` until something bumps it.
 
-Scope: `googleapis/release-please-action` on pushes to `main`, `CHANGELOG.md`, tags and GitHub Releases. Give it a fine-grained token or GitHub App token, because PRs opened with the default `GITHUB_TOKEN` don't trigger the required CI checks.
+Scope: `googleapis/release-please-action` on pushes to `main`, `CHANGELOG.md`, tags and GitHub Releases. Give it a fine-grained token or GitHub App token, stored as a repo secret. The default `GITHUB_TOKEN` won't work: the repo blocks Actions from creating PRs (security audit M3), and PRs it opens wouldn't trigger the required CI checks anyway.
 
 Done when: a release PR is merged and the footer shows the new version.
 
-## 5. Automated tests
+## 4. Automated tests
 
 Why: deferred in the brief. Today regressions are caught only by manual checks.
 
 Scope: Vitest and React Testing Library. Unit tests for scoring and schemas, and render tests for Popular, Battle and Results with the GitHub API faked. Add `npm test` to CI.
 
 Done when: tests run in CI on every pull request and cover the battle score, schema parsing and the three routes.
+
+## 5. Secrets scan with gitleaks
+
+Why: the security audit scanned git history with a regex, not a dedicated scanner, and GitHub secret scanning didn't flag the known 2020 OAuth secret (L5).
+
+Scope: run gitleaks over the full history. Record findings in `docs/security-audit.md`. Each one is either the known L5 secret or a new finding to fix or accept.
+
+Done when: gitleaks results are recorded in the audit doc.

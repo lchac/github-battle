@@ -1,6 +1,6 @@
 # GitHub Battle modernization — product brief
 
-Status: approved, 2026-12-12. This file is the source of truth; update it when a decision changes.
+Status: shipped 2026-12-12 in #10. This file records the decisions and their reasons; update it when one changes. Later changes are listed under [Changes since the upgrade](#changes-since-the-upgrade).
 
 ## Context and problem
 
@@ -36,17 +36,17 @@ Ship a modern, safe baseline today, so the next feature starts with building, no
 
 ## Scope
 
-| Area                 | From                                                      | To                                                                                                                        |
-| -------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Build and dev server | Webpack 4, webpack-dev-server 3, Babel, copy/html plugins | Vite with the React plugin. Babel and all Webpack config are removed                                                      |
-| UI library           | React 16.13                                               | Latest stable React (19.x at time of writing; confirm on install), `createRoot`                                           |
-| Language             | TypeScript 4.3, not checked in build                      | TypeScript 6.0, the newest version typescript-eslint supports (TS 7 once it does). `tsc --noEmit` runs as part of `build` |
+| Area                 | From                                                      | To                                                                                                                  |
+| -------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Build and dev server | Webpack 4, webpack-dev-server 3, Babel, copy/html plugins | Vite with the React plugin. Babel and all Webpack config are removed                                                |
+| UI library           | React 16.13                                               | React 19 (19.3.1 at upgrade), `createRoot`                                                                          |
+| Language             | TypeScript 4.3, not checked in build                      | TypeScript 6.0, the newest version typescript-eslint supports (TS 7 once it does). `tsc -b` runs as part of `build` |
 
 Routing moves from react-router-dom 5 to React Router v8 in declarative mode (`<BrowserRouter>` + `<Routes>`). `Switch` becomes `Routes`, `component=` becomes `element=`, and `location`/`history` props become `useLocation`/`useNavigate`/`useSearchParams`. Framework mode (loaders, SSR) stays out of scope. v8 (8.0.0, June 2026) was chosen over v7 on 2026-12-12: it is the current major, its breaking changes only touch framework and data modes, and `react-router-dom` is gone, so everything imports from `react-router`.
 
 GitHub API calls go unauthenticated. The hardcoded `client_id`/`client_secret` are removed from the code. They belong to an OAuth app outside this account, so there is nothing to revoke on our side. The app accepts GitHub's limit of 60 requests per hour per visitor IP. When the limit is hit, it shows a clear message that includes the reset time. A token proxy (Netlify function) is deferred to a later feature.
 
-External data is validated at the boundary with Zod. Each GitHub response and the Results URL query has a schema. The TypeScript types are inferred from those schemas, so types and checks cannot drift apart. Fields GitHub can return as `null` are typed as nullable. Invalid data fails with a readable error instead of a broken UI. `query-string` is replaced by `URLSearchParams` plus a Zod schema.
+External data is validated at the boundary with Zod. Each GitHub response and the Results URL query has a schema. The TypeScript types are inferred from those schemas, so types and checks cannot drift apart. Fields GitHub can return as `null` are typed as nullable. Invalid data fails with a readable error instead of a broken UI. `query-string` is replaced by React Router's `useSearchParams` plus a Zod schema.
 
 Code follows current TypeScript conventions:
 
@@ -75,16 +75,17 @@ Quality baseline:
 
 The upgrade is done when every box below is ticked.
 
-- [ ] `npm run build` runs type-check and Vite build with zero errors
-- [ ] `npm run lint` passes with zero errors; Prettier check passes
-- [ ] GitHub Actions CI is green on the upgrade pull request
-- [ ] No `enum`, no `any` and no `I`/`E` prefixes remain in `app/`
-- [ ] Every GitHub response and the Results query is parsed by a Zod schema
-- [ ] No credentials anywhere in the app source
-- [ ] Netlify deploy preview works: Popular (all 6 languages), Battle, Results, the 404 page, theme toggle, and a deep link reload on `/battle/results`
+- [x] `npm run build` runs type-check and Vite build with zero errors
+- [x] `npm run lint` passes with zero errors; Prettier check passes
+- [x] GitHub Actions CI is green on the upgrade pull request
+- [x] No `enum`, no `any` and no `I`/`E` prefixes remain in `app/`
+- [x] Every GitHub response and the Results query is parsed by a Zod schema
+- [x] No credentials anywhere in the app source
+- [x] Netlify deploy preview works: Popular (all 6 languages), Battle, Results, the 404 page, theme toggle, and a deep link reload on `/battle/results`
 - [ ] Rate-limit and unknown-user errors show a readable message
-- [ ] Dependabot shows no open alerts for removed Webpack/Babel packages
-- [ ] A new contributor can run the app from the README alone; `docs/` holds the product brief and an index
+    - Unknown user: verified. Rate limit: the message is implemented but hasn't been exercised yet.
+- [x] Dependabot shows no open alerts for removed Webpack/Babel packages
+- [x] A new contributor can run the app from the README alone; `docs/` holds the product brief and an index
 
 ## Constraints and timeline
 
@@ -103,9 +104,21 @@ If the day runs short, steps 1–4 and 8 are the minimum shippable cut. Steps 5�
 
 ## Risks
 
-| Risk                                          | Impact                                                                        | Mitigation                                                          |
-| --------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| No automated tests                            | Regressions are caught only by manual checks                                  | Manual checklist in Success criteria; tests are the first follow-up |
-| Unauthenticated 60 requests/hour limit        | Heavy use or shared IPs hit errors                                            | Readable rate-limit message; token proxy as a later feature         |
-| Third-party credentials stay in git history   | We cannot revoke them. They raise API rate limits but grant no account access | Remove them from the code. A history rewrite is not needed          |
-| Netlify build settings still point to Webpack | Deploy fails after merge                                                      | Check the deploy preview on the PR before merging                   |
+| Risk                                          | Impact                                                                        | Mitigation                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| No automated tests                            | Regressions are caught only by manual checks                                  | Manual checklist in Success criteria; tests are the first follow-up     |
+| Unauthenticated 60 requests/hour limit        | Heavy use or shared IPs hit errors                                            | Readable rate-limit message; token proxy as a later feature             |
+| Third-party credentials stay in git history   | We cannot revoke them. They raise API rate limits but grant no account access | Remove them from the code. A history rewrite is not needed              |
+| Netlify build settings still point to Webpack | Deploy fails after merge                                                      | Resolved: `netlify.toml` builds with Vite, and the #10 deploy succeeded |
+
+## Changes since the upgrade
+
+| PR  | Change                                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| #11 | Footer shows version, commit and build time. tsconfig is split into app and Node projects, so `typecheck` and `build` use `tsc -b` |
+| #14 | Dependabot holds `typescript` below 6.1 until typescript-eslint supports TypeScript 7                                              |
+| #17 | Security headers and a strict CSP in `public/_headers`                                                                             |
+| #18 | URL and username validation with Zod. Unknown users are caught before the battle                                                   |
+| #19 | Actions pinned to commit SHAs, zizmor job in CI, 7-day Dependabot cooldown                                                         |
+
+The security audit ([`security-audit.md`](security-audit.md)) has the reasons for #17 to #19.
