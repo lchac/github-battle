@@ -77,7 +77,7 @@ export default function Results() {
 
     React.useEffect(() => {
         if (playerOne === null || playerTwo === null) {
-            dispatch({ type: 'error', error: 'Pick two players to battle.' })
+            dispatch({ type: 'error', error: 'Pick two valid GitHub usernames to battle.' })
             return
         }
 

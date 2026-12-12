@@ -1,6 +1,7 @@
 import React from 'react'
 import { FaUserFriends, FaFighterJet, FaTrophy, FaTimesCircle } from 'react-icons/fa'
 import ThemeContext from '../contexts/theme'
+import { githubUsernameSchema } from '../schemas/github'
 import { createSearchParams, Link } from 'react-router'
 
 type PlayerId = 'playerOne' | 'playerTwo'
@@ -8,11 +9,14 @@ type PlayerId = 'playerOne' | 'playerTwo'
 type PlayerInputProps = {
     onSubmit: (username: string) => void
     label: string
+    initialUsername?: string
+    initialError?: string | null
 }
 
 type PlayerPreviewProps = {
     username: string
     onReset: () => void
+    onNotFound: () => void
     label: string
 }
 
@@ -44,16 +48,31 @@ function Instructions() {
     )
 }
 
-function PlayerInput({ onSubmit, label }: PlayerInputProps) {
-    const [username, setUsername] = React.useState('')
+function PlayerInput({
+    onSubmit,
+    label,
+    initialUsername = '',
+    initialError = null,
+}: PlayerInputProps) {
+    const [username, setUsername] = React.useState(initialUsername)
+    const [error, setError] = React.useState<string | null>(initialError)
 
     const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()
-        onSubmit(username)
+        const result = githubUsernameSchema.safeParse(username)
+
+        if (!result.success) {
+            setError(result.error.issues[0]?.message ?? 'Enter a valid GitHub username.')
+            return
+        }
+
+        onSubmit(result.data)
     }
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setUsername(event.target.value)
+        setError(null)
+    }
 
     const theme = React.useContext(ThemeContext)
 
@@ -80,11 +99,12 @@ function PlayerInput({ onSubmit, label }: PlayerInputProps) {
                     Submit
                 </button>
             </div>
+            {error && <p className='error'>{error}</p>}
         </form>
     )
 }
 
-function PlayerPreview({ username, onReset, label }: PlayerPreviewProps) {
+function PlayerPreview({ username, onReset, onNotFound, label }: PlayerPreviewProps) {
     const theme = React.useContext(ThemeContext)
 
     return (
@@ -94,10 +114,16 @@ function PlayerPreview({ username, onReset, label }: PlayerPreviewProps) {
                 <div className='player-info'>
                     <img
                         className='avatar-small'
-                        src={`https://www.github.com/${username}.png?size=200`}
+                        src={`https://www.github.com/${encodeURIComponent(username)}.png?size=200`}
                         alt={`Avatar for ${username}`}
+                        // GitHub returns 404 for the avatar of an unknown user. Avatars don't
+                        // count against the API rate limit, so this check is free.
+                        onError={onNotFound}
                     />
-                    <a href={`https://www.github.com/${username}`} className='link'>
+                    <a
+                        href={`https://www.github.com/${encodeURIComponent(username)}`}
+                        className='link'
+                    >
                         {username}
                     </a>
                 </div>
@@ -113,11 +139,32 @@ export default function Battle() {
     const [playerOne, setPlayerOne] = React.useState<string | null>(null)
     const [playerTwo, setPlayerTwo] = React.useState<string | null>(null)
 
-    const handleSubmit = (id: PlayerId, player: string) =>
+    const [notFound, setNotFound] = React.useState<Record<PlayerId, string | null>>({
+        playerOne: null,
+        playerTwo: null,
+    })
+
+    const setPlayer = (id: PlayerId, player: string | null) =>
         id === 'playerOne' ? setPlayerOne(player) : setPlayerTwo(player)
 
-    const handleReset = (id: PlayerId) =>
-        id === 'playerOne' ? setPlayerOne(null) : setPlayerTwo(null)
+    const handleSubmit = (id: PlayerId, player: string) => {
+        setNotFound((current) => ({ ...current, [id]: null }))
+        setPlayer(id, player)
+    }
+
+    const handleReset = (id: PlayerId) => setPlayer(id, null)
+
+    const handleNotFound = (id: PlayerId, player: string) => {
+        setNotFound((current) => ({ ...current, [id]: player }))
+        setPlayer(id, null)
+    }
+
+    const inputProps = (id: PlayerId) => {
+        const missing = notFound[id]
+        return missing
+            ? { initialUsername: missing, initialError: `Couldn't find GitHub user ${missing}.` }
+            : {}
+    }
 
     return (
         <React.Fragment>
@@ -129,24 +176,28 @@ export default function Battle() {
                         <PlayerInput
                             label='Player One'
                             onSubmit={(player) => handleSubmit('playerOne', player)}
+                            {...inputProps('playerOne')}
                         />
                     ) : (
                         <PlayerPreview
                             username={playerOne}
                             label='Player One'
                             onReset={() => handleReset('playerOne')}
+                            onNotFound={() => handleNotFound('playerOne', playerOne)}
                         />
                     )}
                     {playerTwo === null ? (
                         <PlayerInput
                             label='Player Two'
                             onSubmit={(player) => handleSubmit('playerTwo', player)}
+                            {...inputProps('playerTwo')}
                         />
                     ) : (
                         <PlayerPreview
                             username={playerTwo}
                             label='Player Two'
                             onReset={() => handleReset('playerTwo')}
+                            onNotFound={() => handleNotFound('playerTwo', playerTwo)}
                         />
                     )}
                 </div>
