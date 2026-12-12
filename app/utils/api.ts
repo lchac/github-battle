@@ -1,10 +1,6 @@
 import { IRepo } from "../types/popular"
 import { IPlayer } from "../types/results"
 
-const id = 'a2a67e2d963b9c7991c2'
-const secret = '31cbac0541791d580146e4553857cf123f174487'
-const params = `?client_id=${id}&client_secret=${secret}`
-
 function getErrorMsg(message: string, username: string) {
     if (message === 'Not Found') {
         return `${username} doesn't exist`
@@ -14,7 +10,7 @@ function getErrorMsg(message: string, username: string) {
 }
 
 function getProfile (username: string) {
-    return fetch(`https://api.github.com/users/${username}${params}`)
+    return fetch(`https://api.github.com/users/${username}`)
         .then((res) => res.json())
         .then((profile) => {
             if (profile.message) {
@@ -26,7 +22,7 @@ function getProfile (username: string) {
 }
 
 function getRepos(username: string) {
-    return fetch(`https://api.github.com/users/${username}/repos${params}&per_page=100`)
+    return fetch(`https://api.github.com/users/${username}/repos?per_page=100`)
         .then((res) => res.json())
         .then((repos) => {
             if (repos.message) {
