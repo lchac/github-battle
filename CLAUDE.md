@@ -2,7 +2,7 @@
 
 Client-side React SPA: browse popular GitHub repos by language, and battle two GitHub users (score = followers × 3 + total stars). No backend. It calls the public GitHub REST API unauthenticated and deploys to Netlify.
 
-A modernization is underway. Before touching build, routing, types, dependencies or tooling, read `docs/product-brief.md`: it holds the target stack, the decisions and their reasons. Scripts and versions live in `package.json` and `.nvmrc`.
+A modernization is underway. Before touching build, routing, types, dependencies or tooling, read `docs/product-brief.md`: it holds the target stack, the decisions and their reasons. Scripts and versions live in `package.json` and `.nvmrc`. Planned work and its order live in `docs/roadmap.md`.
 
 ## Commits and branches
 
