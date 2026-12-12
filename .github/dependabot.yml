@@ -12,6 +12,11 @@ updates:
       commit-message:
           prefix: build
           include: scope
+      ignore:
+          # typescript-eslint supports typescript <6.1 (see docs/product-brief.md).
+          # Remove once it supports TypeScript 7, so Dependabot offers the upgrade.
+          - dependency-name: typescript
+            versions: ['>=6.1.0']
     - package-ecosystem: github-actions
       directory: /
       schedule:
