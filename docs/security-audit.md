@@ -4,6 +4,8 @@ Audited 2026-12-12 against `main` at `c797532` (merge of #10), which is the code
 
 **Result:** no high-severity findings. 3 medium and 6 low findings, plus 2 manual checks, both passed.
 
+**Status (2026-12-12): complete.** 8 findings fixed (#17, #18, #19 and repo settings), L5 accepted, both manual checks passed. Production scores A+ on Mozilla HTTP Observatory.
+
 ## Threat model
 
 GitHub Battle is a static single-page app on Netlify. It has no backend, login, cookies or stored user data. It reads the public GitHub REST API without credentials.
@@ -20,19 +22,19 @@ Out of scope: authentication, sessions, CSRF, server hardening and SQL, because 
 
 ## Findings
 
-| ID  | Severity | Finding                                                                      | Status                             |
-| --- | -------- | ---------------------------------------------------------------------------- | ---------------------------------- |
-| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)             |
-| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting)         |
-| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting)         |
-| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Fixed 2026-12-12 (#18)             |
-| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Fixed 2026-12-12 (#18)             |
-| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Fixed 2026-12-12 (CI hardening PR) |
-| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Fixed 2026-12-12 (CI hardening PR) |
-| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                           |
-| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting)         |
-| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                             |
-| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                             |
+| ID  | Severity | Finding                                                                      | Status                     |
+| --- | -------- | ---------------------------------------------------------------------------- | -------------------------- |
+| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)     |
+| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting) |
+| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting) |
+| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Fixed 2026-12-12 (#18)     |
+| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Fixed 2026-12-12 (#18)     |
+| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Fixed 2026-12-12 (#19)     |
+| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Fixed 2026-12-12 (#19)     |
+| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                   |
+| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting) |
+| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                     |
+| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                     |
 
 ### M1. No security headers apart from HSTS
 
@@ -42,7 +44,7 @@ Impact: no second line of defense if an injection bug ever lands, and the site c
 
 Recommendation: add `public/_headers` with a CSP allowing `'self'`, `connect-src https://api.github.com` and `img-src` for GitHub avatars (`avatars.githubusercontent.com`, `github.com`), plus `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a minimal `Permissions-Policy`. Check with Mozilla HTTP Observatory.
 
-Fixed 2026-12-12 in #17: `public/_headers` sets a strict CSP (`script-src 'self'`, `style-src 'self'`, GitHub avatar hosts for images, `api.github.com` for fetch, `frame-ancestors 'none'`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. Mozilla HTTP Observatory on the deploy preview: A+ (130/100, 12/12 tests). On Deploy Preview URLs only, the CSP blocks Netlify's injected review toolbar (inline `style` and an `app.netlify.com` frame). Production doesn't get that script.
+Fixed 2026-12-12 in #17: `public/_headers` sets a strict CSP (`script-src 'self'`, `style-src 'self'`, GitHub avatar hosts for images, `api.github.com` for fetch, `frame-ancestors 'none'`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. Mozilla HTTP Observatory: A+ (130/100, 12/12 tests) on the deploy preview, then on production after merge ([report](https://developer.mozilla.org/en-US/observatory/analyze?host=suspicious-borg-74e440.netlify.app)). On Deploy Preview URLs only, the CSP blocks Netlify's injected review toolbar (inline `style` and an `app.netlify.com` frame). Production doesn't get that script.
 
 ### M2. Secret scanning and push protection are off
 
@@ -101,6 +103,8 @@ Fixed 2026-12-12: `persist-credentials: false` on every checkout. PR commit SHAs
 
 The GitHub OAuth `client_id`/`client_secret` added in `e1da283` (2020-10-11) were removed from the code in `1109ab8`, but stay in history. They are not in the production bundle (verified: no match in `/assets/index-BWn_Hw7n.js`, and no source maps served). The account has no OAuth Apps, so the credentials belong to a third party (likely the course's) and can't be revoked here. An OAuth app secret only raises API rate limits and gives no access to accounts.
 
+Secret scanning, enabled under M2, reported 0 alerts after scanning history. It didn't flag this OAuth client secret, so this finding stays a manual record.
+
 Decision (2026-12-12): **accepted**. History is not rewritten. Reasons: a rewrite would break every existing clone and PR, and the value has been public since 2020. Optionally tell the course author.
 
 ### L6. 35 stale Dependabot alerts are open, and security updates are off
@@ -128,7 +132,7 @@ Checked by the owner in the Netlify UI on 2026-12-12 (screenshots):
 - **Bundle:** no secrets, no source maps, and no `.env` or `.git` files served (those paths return the SPA's `index.html`).
 - **Transport:** HTTPS only, with HTTP → HTTPS 301 and HSTS with `preload`.
 - **Rendering:** no `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `document.write` or `target=_blank` in `app/`. React escapes all text. GitHub data is validated by Zod at one boundary, and API path segments are encoded.
-- **CI:** uses `pull_request`, not `pull_request_target`. `permissions: contents: read`. The only `${{ }}` expressions in `run:` are commit SHAs, so there is no script injection. No secrets in the workflows.
+- **CI:** uses `pull_request`, not `pull_request_target`. `permissions: contents: read`. No `${{ }}` expressions in `run:` (since #19, PR SHAs reach commitlint through `env`), so there is no script injection. No secrets in the workflows.
 - **Repo access:** one collaborator (`lchac`), no deploy keys, no webhooks. `main` is protected with required checks, admins included, and no force pushes or deletions.
 - **Privacy:** no cookies, storage or analytics. Avatars load from GitHub, which receives the site origin as referrer under the browser default policy.
 - **Fork PRs:** Actions need approval for first-time contributors.
