@@ -1,37 +1,58 @@
 import React from 'react'
-import { fetchPopularRepos } from '../utils/api'
+import { fetchPopularRepos, getErrorMessage } from '../utils/api'
 import { FaUser, FaStar, FaCodeBranch, FaExclamationTriangle } from 'react-icons/fa'
 import Card from './Card'
 import Loading from './Loading'
 import Tooltip from './Tooltip'
-import { EPopularActionType, ILanguagesNavProps, IPopularState, IReposGridProps, LanguageKeys, languages, PopularAction } from '../types/popular'
-import { BasicError } from '../types/global'
+import type { Repo } from '../schemas/github'
 
-function LanguagesNav({ selected, onUpdateLanguage }: ILanguagesNavProps) {
-    
+const languages = ['All', 'JavaScript', 'Ruby', 'Java', 'CSS', 'Python'] as const
+type Language = (typeof languages)[number]
+
+type LanguagesNavProps = {
+    selected: Language
+    onUpdateLanguage: (language: Language) => void
+}
+
+type ReposGridProps = {
+    repos: Repo[]
+}
+
+type PopularState = {
+    error: string | null
+    repos: Partial<Record<Language, Repo[]>>
+}
+
+type PopularAction =
+    { type: 'success'; language: Language; repos: Repo[] } | { type: 'error'; error: string }
+
+function LanguagesNav({ selected, onUpdateLanguage }: LanguagesNavProps) {
     return (
         <ul className='flex-center'>
-            { languages.map((language) => {
-                const style: React.CSSProperties = language === selected ? { color: 'rgb(187, 46, 31)' } : {}
-                
+            {languages.map((language) => {
+                const style: React.CSSProperties =
+                    language === selected ? { color: 'rgb(187, 46, 31)' } : {}
+
                 return (
                     <li key={language}>
-                        <button className='btn-clear nav-link'
+                        <button
+                            className='btn-clear nav-link'
                             onClick={() => onUpdateLanguage(language)}
-                            style={style}>
+                            style={style}
+                        >
                             {language}
                         </button>
-                    </li>)
-                })
-            }
+                    </li>
+                )
+            })}
         </ul>
     )
 }
 
-function ReposGrid({ repos } : IReposGridProps) {
+function ReposGrid({ repos }: ReposGridProps) {
     return (
         <ul className='grid space-around'>
-            {repos?.map((repo, index) => {
+            {repos.map((repo, index) => {
                 const { owner, html_url, stargazers_count, forks, open_issues } = repo
                 const { login, avatar_url } = owner
 
@@ -41,14 +62,13 @@ function ReposGrid({ repos } : IReposGridProps) {
                             header={`#${index + 1}`}
                             avatar={avatar_url}
                             href={html_url}
-                            name={login}>
+                            name={login}
+                        >
                             <ul className='card-list'>
                                 <li>
                                     <Tooltip text='Github username'>
                                         <FaUser color='rgb(255, 191, 116)' size={22} />
-                                        <a href={`https://github.com/${login}`} >
-                                            {login}
-                                        </a>
+                                        <a href={`https://github.com/${login}`}>{login}</a>
                                     </Tooltip>
                                 </li>
                                 <li>
@@ -72,57 +92,47 @@ function ReposGrid({ repos } : IReposGridProps) {
     )
 }
 
-function popularReducer(state: IPopularState, action: PopularAction): IPopularState {
-    if (action.type === EPopularActionType.success) {
-        return {
-            ...state,
-            [action.selectedLanguage]: action.repos,
-            error: null
-        }
-    } else if (action.type === EPopularActionType.error) {
-        return {
-            ...state,
-            error: action?.error?.message
-        }
-    } else {
-        throw new Error('That action type is not supported')
+function popularReducer(state: PopularState, action: PopularAction): PopularState {
+    switch (action.type) {
+        case 'success':
+            return {
+                error: null,
+                repos: { ...state.repos, [action.language]: action.repos },
+            }
+        case 'error':
+            return { ...state, error: action.error }
     }
 }
 
 export default function Popular() {
+    const [selectedLanguage, setSelectedLanguage] = React.useState<Language>('All')
 
-    const [selectedLanguage, setSelectedLanguage] = React.useState<LanguageKeys>('All')
+    const [state, dispatch] = React.useReducer(popularReducer, { error: null, repos: {} })
 
-    const [state, dispatch] = React.useReducer(
-        popularReducer,
-        { error: null }
-    )
-
-    const fetchedLanguages = React.useRef<string[]>([])
+    const fetchedLanguages = React.useRef<Language[]>([])
 
     React.useLayoutEffect(() => {
-        if (fetchedLanguages.current.includes(selectedLanguage) === false) {
+        if (!fetchedLanguages.current.includes(selectedLanguage)) {
             fetchedLanguages.current.push(selectedLanguage)
 
             fetchPopularRepos(selectedLanguage)
-                .then(repos => dispatch({ type: EPopularActionType.success, selectedLanguage, repos }))
-                .catch((error: BasicError) => dispatch({ type: EPopularActionType.error, error }))
+                .then((repos) => dispatch({ type: 'success', language: selectedLanguage, repos }))
+                .catch((error: unknown) =>
+                    dispatch({ type: 'error', error: getErrorMessage(error) }),
+                )
         }
     }, [fetchedLanguages, selectedLanguage])
 
-    const isLoading = () => !state[selectedLanguage] && state.error === null
+    const repos = state.repos[selectedLanguage]
+    const isLoading = !repos && state.error === null
 
     return (
         <React.Fragment>
-            <LanguagesNav
-                selected={selectedLanguage}
-                onUpdateLanguage={setSelectedLanguage}
-            />
+            <LanguagesNav selected={selectedLanguage} onUpdateLanguage={setSelectedLanguage} />
 
-            {isLoading() && <Loading text='Fetching Repos' />}
+            {isLoading && <Loading text='Fetching Repos' />}
             {state.error && <p className='center-text error'>{state.error}</p>}
-            {state[selectedLanguage] && <ReposGrid repos={state[selectedLanguage]} />}
-
+            {repos && <ReposGrid repos={repos} />}
         </React.Fragment>
     )
 }

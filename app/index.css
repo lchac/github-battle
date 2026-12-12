@@ -1,11 +1,16 @@
-html, body, #app {
+html,
+body,
+#app {
     margin: 0;
     height: 100%;
     width: 100%;
 }
 
 body {
-    font-family: Segoe UI, Roboto, sans-serif;
+    font-family:
+        Segoe UI,
+        Roboto,
+        sans-serif;
 }
 
 ul {
@@ -23,7 +28,7 @@ li {
 }
 
 .dark {
-    color: #DADADA;
+    color: #dadada;
     background: #1c2022;
     min-height: 100%;
 }
@@ -110,7 +115,7 @@ li {
 
 .card-list a {
     font-weight: 500;
-    color: inherit
+    color: inherit;
 }
 
 .bg-light {
@@ -199,7 +204,7 @@ li {
 .btn {
     padding: 10px;
     text-decoration: uppercase;
-    letter-spacing: .25em;
+    letter-spacing: 0.25em;
     border-radius: 3px;
     border: none;
     font-size: 16px;
@@ -259,7 +264,7 @@ li {
 }
 
 .player-inputs .input-dark {
-    color: #DADADA;
+    color: #dadada;
     background: rgba(0, 0, 0, 0.3);
 }
 
@@ -272,5 +277,3 @@ li {
     background: #292929;
     color: #4a4a4a;
 }
-
-

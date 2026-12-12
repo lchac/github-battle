@@ -1,12 +1,22 @@
 import React from 'react'
 import { FaUserFriends, FaFighterJet, FaTrophy, FaTimesCircle } from 'react-icons/fa'
 import ThemeContext from '../contexts/theme'
-import { Link } from 'react-router-dom'
-import { ETheme } from '../types/global'
-import { EPlayer, IPlayerInputProps, IPlayerPreviewProps } from '../types/battle'
+import { createSearchParams, Link } from 'react-router'
+
+type PlayerId = 'playerOne' | 'playerTwo'
+
+type PlayerInputProps = {
+    onSubmit: (username: string) => void
+    label: string
+}
+
+type PlayerPreviewProps = {
+    username: string
+    onReset: () => void
+    label: string
+}
 
 function Instructions() {
-
     const theme = React.useContext(ThemeContext)
 
     return (
@@ -15,7 +25,11 @@ function Instructions() {
             <ol className='container-sm grid center-text battle-instructions'>
                 <li>
                     <h3 className='header-sm'>Enter two Github users</h3>
-                    <FaUserFriends className={`bg-${theme}`} color='rgb(255, 191, 116)' size={140} />
+                    <FaUserFriends
+                        className={`bg-${theme}`}
+                        color='rgb(255, 191, 116)'
+                        size={140}
+                    />
                 </li>
                 <li>
                     <h3 className='header-sm'>Battle</h3>
@@ -30,16 +44,16 @@ function Instructions() {
     )
 }
 
-function PlayerInput({ onSubmit, label }: IPlayerInputProps) {
-
+function PlayerInput({ onSubmit, label }: PlayerInputProps) {
     const [username, setUsername] = React.useState('')
 
-    const handleSubmit = (event: React.FormEvent) => {
+    const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()
         onSubmit(username)
     }
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => setUsername(event.target.value)
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+        setUsername(event.target.value)
 
     const theme = React.useContext(ThemeContext)
 
@@ -59,7 +73,7 @@ function PlayerInput({ onSubmit, label }: IPlayerInputProps) {
                     onChange={handleChange}
                 />
                 <button
-                    className={`btn ${theme === ETheme.light ? 'dark-btn' : 'light-btn'}`}
+                    className={`btn ${theme === 'light' ? 'dark-btn' : 'light-btn'}`}
                     type='submit'
                     disabled={!username}
                 >
@@ -70,8 +84,7 @@ function PlayerInput({ onSubmit, label }: IPlayerInputProps) {
     )
 }
 
-function PlayerPreview({ username, onReset, label }: IPlayerPreviewProps) {
-
+function PlayerPreview({ username, onReset, label }: PlayerPreviewProps) {
     const theme = React.useContext(ThemeContext)
 
     return (
@@ -84,9 +97,7 @@ function PlayerPreview({ username, onReset, label }: IPlayerPreviewProps) {
                         src={`https://www.github.com/${username}.png?size=200`}
                         alt={`Avatar for ${username}`}
                     />
-                    <a
-                        href={`https://www.github.com/${username}`}
-                        className='link'>
+                    <a href={`https://www.github.com/${username}`} className='link'>
                         {username}
                     </a>
                 </div>
@@ -102,13 +113,11 @@ export default function Battle() {
     const [playerOne, setPlayerOne] = React.useState<string | null>(null)
     const [playerTwo, setPlayerTwo] = React.useState<string | null>(null)
 
-    const handleSubmit = (id: string, player: string) => id === EPlayer.One
-        ? setPlayerOne(player)
-        : setPlayerTwo(player)
+    const handleSubmit = (id: PlayerId, player: string) =>
+        id === 'playerOne' ? setPlayerOne(player) : setPlayerTwo(player)
 
-    const handleReset = (id: string) => id === EPlayer.One
-        ? setPlayerOne(null)
-        : setPlayerTwo(null)
+    const handleReset = (id: PlayerId) =>
+        id === 'playerOne' ? setPlayerOne(null) : setPlayerTwo(null)
 
     return (
         <React.Fragment>
@@ -116,35 +125,37 @@ export default function Battle() {
             <div className='players-containers'>
                 <h1 className='center-text header-lg'>Players</h1>
                 <div className='row space-around'>
-                    {playerOne === null
-                        ? <PlayerInput
+                    {playerOne === null ? (
+                        <PlayerInput
                             label='Player One'
-                            onSubmit={(player) => handleSubmit(EPlayer.One, player)}
+                            onSubmit={(player) => handleSubmit('playerOne', player)}
                         />
-                        : <PlayerPreview
+                    ) : (
+                        <PlayerPreview
                             username={playerOne}
                             label='Player One'
-                            onReset={() => handleReset(EPlayer.One)}
+                            onReset={() => handleReset('playerOne')}
                         />
-                    }
-                    {playerTwo === null
-                        ? <PlayerInput
+                    )}
+                    {playerTwo === null ? (
+                        <PlayerInput
                             label='Player Two'
-                            onSubmit={(player) => handleSubmit(EPlayer.Two, player)}
+                            onSubmit={(player) => handleSubmit('playerTwo', player)}
                         />
-                        : <PlayerPreview
+                    ) : (
+                        <PlayerPreview
                             username={playerTwo}
                             label='Player Two'
-                            onReset={() => handleReset(EPlayer.Two)}
+                            onReset={() => handleReset('playerTwo')}
                         />
-                    }
+                    )}
                 </div>
                 {playerOne && playerTwo && (
                     <Link
                         className='btn dark-btn btn-space'
                         to={{
                             pathname: '/battle/results',
-                            search: `?playerOne=${playerOne}&playerTwo=${playerTwo}`
+                            search: createSearchParams({ playerOne, playerTwo }).toString(),
                         }}
                     >
                         Battle
