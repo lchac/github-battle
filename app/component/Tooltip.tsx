@@ -1,7 +1,12 @@
 import useHover from '../hooks/useHover'
-import { ITooltipProps, ITooltipStyles } from '../types/tooltip';
+import type { CSSProperties, ReactNode } from 'react'
 
-const styles: ITooltipStyles = {
+type TooltipProps = {
+    text: string
+    children: ReactNode
+}
+
+const styles = {
     container: {
         position: 'relative',
         display: 'flex'
@@ -21,10 +26,10 @@ const styles: ITooltipStyles = {
         textAlign: 'center',
         fontSize: '14px',
     }
-}
+} satisfies Record<string, CSSProperties>
 
 
-export default function Tooltip({ text, children } : ITooltipProps) {
+export default function Tooltip({ text, children }: TooltipProps) {
     const [hovering, attrs] = useHover()
 
     return (

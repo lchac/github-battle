@@ -1,8 +1,7 @@
-import React from 'react';
-import { ETheme, ThemeType } from '../types/global';
+import { createContext } from 'react'
 
-const ThemeContext = React.createContext<ThemeType>(ETheme.light)
+export type Theme = 'light' | 'dark'
+
+const ThemeContext = createContext<Theme>('light')
 
 export default ThemeContext
-export const ThemeConsumer = ThemeContext.Consumer
-export const ThemeProvider = ThemeContext.Provider

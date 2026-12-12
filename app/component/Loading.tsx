@@ -1,7 +1,11 @@
 import React from "react";
-import { ILoadingProps } from "../types/loading";
 
-export default function Loading({ text = 'Loading', speed = 300 }: ILoadingProps) {
+type LoadingProps = {
+    text?: string
+    speed?: number
+}
+
+export default function Loading({ text = 'Loading', speed = 300 }: LoadingProps) {
 
     const [content, setContent] = React.useState(text)
 

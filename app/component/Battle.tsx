@@ -2,8 +2,19 @@ import React from 'react'
 import { FaUserFriends, FaFighterJet, FaTrophy, FaTimesCircle } from 'react-icons/fa'
 import ThemeContext from '../contexts/theme'
 import { createSearchParams, Link } from 'react-router'
-import { ETheme } from '../types/global'
-import { EPlayer, IPlayerInputProps, IPlayerPreviewProps } from '../types/battle'
+
+type PlayerId = 'playerOne' | 'playerTwo'
+
+type PlayerInputProps = {
+    onSubmit: (username: string) => void
+    label: string
+}
+
+type PlayerPreviewProps = {
+    username: string
+    onReset: () => void
+    label: string
+}
 
 function Instructions() {
 
@@ -30,7 +41,7 @@ function Instructions() {
     )
 }
 
-function PlayerInput({ onSubmit, label }: IPlayerInputProps) {
+function PlayerInput({ onSubmit, label }: PlayerInputProps) {
 
     const [username, setUsername] = React.useState('')
 
@@ -59,7 +70,7 @@ function PlayerInput({ onSubmit, label }: IPlayerInputProps) {
                     onChange={handleChange}
                 />
                 <button
-                    className={`btn ${theme === ETheme.light ? 'dark-btn' : 'light-btn'}`}
+                    className={`btn ${theme === 'light' ? 'dark-btn' : 'light-btn'}`}
                     type='submit'
                     disabled={!username}
                 >
@@ -70,7 +81,7 @@ function PlayerInput({ onSubmit, label }: IPlayerInputProps) {
     )
 }
 
-function PlayerPreview({ username, onReset, label }: IPlayerPreviewProps) {
+function PlayerPreview({ username, onReset, label }: PlayerPreviewProps) {
 
     const theme = React.useContext(ThemeContext)
 
@@ -102,11 +113,11 @@ export default function Battle() {
     const [playerOne, setPlayerOne] = React.useState<string | null>(null)
     const [playerTwo, setPlayerTwo] = React.useState<string | null>(null)
 
-    const handleSubmit = (id: string, player: string) => id === EPlayer.One
+    const handleSubmit = (id: PlayerId, player: string) => id === 'playerOne'
         ? setPlayerOne(player)
         : setPlayerTwo(player)
 
-    const handleReset = (id: string) => id === EPlayer.One
+    const handleReset = (id: PlayerId) => id === 'playerOne'
         ? setPlayerOne(null)
         : setPlayerTwo(null)
 
@@ -119,23 +130,23 @@ export default function Battle() {
                     {playerOne === null
                         ? <PlayerInput
                             label='Player One'
-                            onSubmit={(player) => handleSubmit(EPlayer.One, player)}
+                            onSubmit={(player) => handleSubmit('playerOne', player)}
                         />
                         : <PlayerPreview
                             username={playerOne}
                             label='Player One'
-                            onReset={() => handleReset(EPlayer.One)}
+                            onReset={() => handleReset('playerOne')}
                         />
                     }
                     {playerTwo === null
                         ? <PlayerInput
                             label='Player Two'
-                            onSubmit={(player) => handleSubmit(EPlayer.Two, player)}
+                            onSubmit={(player) => handleSubmit('playerTwo', player)}
                         />
                         : <PlayerPreview
                             username={playerTwo}
                             label='Player Two'
-                            onReset={() => handleReset(EPlayer.Two)}
+                            onReset={() => handleReset('playerTwo')}
                         />
                     }
                 </div>

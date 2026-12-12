@@ -6,13 +6,23 @@ import Card from './Card'
 import Loading from './Loading'
 import Tooltip from './Tooltip'
 import { Link, useSearchParams } from 'react-router'
-import { EResultsActionType, IProfileListProps, IResultsState, ResultsAction } from '../types/results';
+import type { Profile } from '../schemas/github'
+import type { Player } from '../utils/api'
 
-function ProfileList({ profile }: IProfileListProps) {
-    if (profile === undefined) {
-        return <></>
-    }
+type ProfileListProps = {
+    profile: Profile
+}
 
+type ResultsState =
+    | { status: 'loading' }
+    | { status: 'error'; error: string }
+    | { status: 'success'; winner: Player; loser: Player }
+
+type ResultsAction =
+    | { type: 'success'; winner: Player; loser: Player }
+    | { type: 'error'; error: string }
+
+function ProfileList({ profile }: ProfileListProps) {
     return (
         <ul className='card-list'>
             <li>
@@ -48,30 +58,17 @@ function ProfileList({ profile }: IProfileListProps) {
 }
 
 
-function battleReducer(state: IResultsState, action: ResultsAction): IResultsState {
-    if (action.type === EResultsActionType.success) {
-        return {
-            winner: action.winner,
-            loser: action.loser,
-            error: null,
-            loading: false
-        }
-    } else if (action.type === EResultsActionType.error) {
-        return {
-            ...state,
-            error: action.message,
-            loading: false
-        }
-    } else {
-        throw new Error('That action type is not supported')
+function battleReducer(_state: ResultsState, action: ResultsAction): ResultsState {
+    switch (action.type) {
+        case 'success':
+            return { status: 'success', winner: action.winner, loser: action.loser }
+        case 'error':
+            return { status: 'error', error: action.error }
     }
 }
 
 export default function Results() {
-    const [state, dispatch] = React.useReducer(
-            battleReducer,
-            { winner: undefined, loser: undefined, error: null, loading: true }
-        )
+    const [state, dispatch] = React.useReducer(battleReducer, { status: 'loading' })
     const [searchParams] = useSearchParams()
     const params = battleParamsSchema.safeParse({
         playerOne: searchParams.get('playerOne'),
@@ -82,7 +79,7 @@ export default function Results() {
 
     React.useEffect(() => {
         if (playerOne === null || playerTwo === null) {
-            dispatch({ type: EResultsActionType.error, message: 'Pick two players to battle.' })
+            dispatch({ type: 'error', error: 'Pick two players to battle.' })
             return
         }
 
@@ -90,10 +87,10 @@ export default function Results() {
 
         battle(playerOne, playerTwo)
             .then(([winner, loser]) => {
-                if (!ignore) dispatch({ type: EResultsActionType.success, winner, loser })
+                if (!ignore) dispatch({ type: 'success', winner, loser })
             })
             .catch((error: unknown) => {
-                if (!ignore) dispatch({ type: EResultsActionType.error, message: getErrorMessage(error) })
+                if (!ignore) dispatch({ type: 'error', error: getErrorMessage(error) })
             })
 
         return () => {
@@ -101,36 +98,37 @@ export default function Results() {
         }
     }, [playerOne, playerTwo])
 
-    const { winner, loser, error, loading } = state
-
-    if (loading === true) {
+    if (state.status === 'loading') {
         return <Loading text='Battling' />
     }
 
-    if (error) {
+    if (state.status === 'error') {
         return (
-            <p className='center-text error'>{error}</p>
+            <p className='center-text error'>{state.error}</p>
         )
     }
+
+    const { winner, loser } = state
+    const isTie = winner.score === loser.score
 
     return (
         <React.Fragment>
             <div className='grid space-around container-sm'>
                 <Card
-                    header={winner?.score === loser?.score ? 'Tie' : 'Winner'}
-                    subheader={`Score: ${winner?.score.toLocaleString()}`}
-                    avatar={winner?.profile.avatar_url}
-                    href={winner?.profile.html_url}
-                    name={winner?.profile.login}>
-                    <ProfileList profile={winner?.profile} />
+                    header={isTie ? 'Tie' : 'Winner'}
+                    subheader={`Score: ${winner.score.toLocaleString()}`}
+                    avatar={winner.profile.avatar_url}
+                    href={winner.profile.html_url}
+                    name={winner.profile.login}>
+                    <ProfileList profile={winner.profile} />
                 </Card>
                 <Card
-                    header={winner?.score === loser?.score ? 'Tie' : 'Loser'}
-                    subheader={`Score: ${loser?.score.toLocaleString()}`}
-                    avatar={loser?.profile.avatar_url}
-                    href={loser?.profile.html_url}
-                    name={loser?.profile.login}>
-                    <ProfileList profile={loser?.profile} />
+                    header={isTie ? 'Tie' : 'Loser'}
+                    subheader={`Score: ${loser.score.toLocaleString()}`}
+                    avatar={loser.profile.avatar_url}
+                    href={loser.profile.html_url}
+                    name={loser.profile.login}>
+                    <ProfileList profile={loser.profile} />
                 </Card>
             </div>
             <Link

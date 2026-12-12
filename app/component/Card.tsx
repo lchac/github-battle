@@ -1,8 +1,16 @@
 import React from 'react'
 import ThemeContext from '../contexts/theme'
-import { ICardProps } from '../types/card'
 
-export default function Card({ header, subheader, avatar, href, name, children }: ICardProps) {
+type CardProps = {
+    header: string
+    subheader?: string
+    avatar?: string
+    href?: string
+    name?: string
+    children: React.ReactNode
+}
+
+export default function Card({ header, subheader, avatar, href, name, children }: CardProps) {
 
     const theme = React.useContext(ThemeContext)
 

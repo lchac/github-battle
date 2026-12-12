@@ -1,23 +1,22 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import { ThemeProvider } from './contexts/theme'
+import ThemeContext, { type Theme } from './contexts/theme'
 import Nav from './component/Nav'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Loading from './component/Loading'
-import { ETheme } from './types/global'
 
 const Popular = React.lazy(() => import('./component/Popular'))
 const Battle = React.lazy(() => import('./component/Battle'))
 const Results = React.lazy(() => import('./component/Results'))
 
 function App() {
-    const [theme, setTheme] = React.useState(ETheme.light)
-    const toggleTheme = () => setTheme((theme) => theme === ETheme.light ? ETheme.dark : ETheme.light)
+    const [theme, setTheme] = React.useState<Theme>('light')
+    const toggleTheme = () => setTheme((theme) => theme === 'light' ? 'dark' : 'light')
 
     return (
         <BrowserRouter>
-            <ThemeProvider value={theme}>
+            <ThemeContext value={theme}>
                 <div className={theme}>
                     <div className='container'>
                         <Nav toggleTheme={toggleTheme} />
@@ -31,7 +30,7 @@ function App() {
                         </React.Suspense>
                     </div>
                 </div>
-            </ThemeProvider>
+            </ThemeContext>
         </BrowserRouter>
     )
 }
