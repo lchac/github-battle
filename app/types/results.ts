@@ -20,12 +20,6 @@ export interface IProfileListProps {
     profile?: IProfile
 }
 
-export interface IResultsProps {
-    location: {
-        search: string
-    }
-}
-
 export interface IResultsState {
     winner?: IPlayer
     loser?: IPlayer

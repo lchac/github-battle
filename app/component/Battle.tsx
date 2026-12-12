@@ -1,7 +1,7 @@
 import React from 'react'
 import { FaUserFriends, FaFighterJet, FaTrophy, FaTimesCircle } from 'react-icons/fa'
 import ThemeContext from '../contexts/theme'
-import { Link } from 'react-router-dom'
+import { createSearchParams, Link } from 'react-router'
 import { ETheme } from '../types/global'
 import { EPlayer, IPlayerInputProps, IPlayerPreviewProps } from '../types/battle'
 
@@ -144,7 +144,7 @@ export default function Battle() {
                         className='btn dark-btn btn-space'
                         to={{
                             pathname: '/battle/results',
-                            search: `?playerOne=${playerOne}&playerTwo=${playerTwo}`
+                            search: createSearchParams({ playerOne, playerTwo }).toString()
                         }}
                     >
                         Battle

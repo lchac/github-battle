@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { ThemeProvider } from './contexts/theme'
 import Nav from './component/Nav'
-import { BrowserRouter as Router, Route, Switch } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import Loading from './component/Loading'
 import { ETheme } from './types/global'
 
@@ -16,23 +16,23 @@ function App() {
     const toggleTheme = () => setTheme((theme) => theme === ETheme.light ? ETheme.dark : ETheme.light)
 
     return (
-        <Router>
+        <BrowserRouter>
             <ThemeProvider value={theme}>
                 <div className={theme}>
                     <div className='container'>
                         <Nav toggleTheme={toggleTheme} />
                         <React.Suspense fallback={<Loading />}>
-                            <Switch>
-                                <Route exact path='/' component={Popular} />
-                                <Route exact path='/battle' component={Battle} />
-                                <Route path='/battle/results' component={Results} />
-                                <Route render={() => (<h1>404</h1>)} />
-                            </Switch>
+                            <Routes>
+                                <Route path='/' element={<Popular />} />
+                                <Route path='/battle' element={<Battle />} />
+                                <Route path='/battle/results' element={<Results />} />
+                                <Route path='*' element={<h1>404</h1>} />
+                            </Routes>
                         </React.Suspense>
                     </div>
                 </div>
             </ThemeProvider>
-        </Router>
+        </BrowserRouter>
     )
 }
 

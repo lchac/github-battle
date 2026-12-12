@@ -4,9 +4,8 @@ import { FaCompass, FaBriefcase, FaUsers, FaUserFriends, FaUser } from 'react-ic
 import Card from './Card'
 import Loading from './Loading'
 import Tooltip from './Tooltip'
-import queryString from 'query-string'
-import { Link } from 'react-router-dom'
-import { EResultsActionType, IProfileListProps, IResultsProps, IResultsState, ResultsAction } from '../types/results';
+import { Link, useSearchParams } from 'react-router'
+import { EResultsActionType, IProfileListProps, IResultsState, ResultsAction } from '../types/results';
 
 function ProfileList({ profile }: IProfileListProps) {
     if (profile === undefined) {
@@ -67,12 +66,14 @@ function battleReducer(state: IResultsState, action: ResultsAction): IResultsSta
     }
 }
 
-export default function Results({ location }: IResultsProps) {
+export default function Results() {
     const [state, dispatch] = React.useReducer(
             battleReducer,
             { winner: undefined, loser: undefined, error: null, loading: true }
         )
-    const { playerOne, playerTwo } = queryString.parse(location.search)
+    const [searchParams] = useSearchParams()
+    const playerOne = searchParams.get('playerOne')
+    const playerTwo = searchParams.get('playerTwo')
 
     React.useEffect(() => {
         let ignore = false

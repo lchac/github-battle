@@ -11,7 +11,7 @@ The source is already TypeScript in strict mode. The runtime and toolchain aroun
 | Area | Today | Problem |
 | --- | --- | --- |
 | UI library | React 16.13, `ReactDOM.render` | Two majors behind, so no concurrent features or current types |
-| Routing | react-router-dom 5 (`Switch`, `component=`) | v5 API is gone in v6/v7 |
+| Routing | react-router-dom 5 (`Switch`, `component=`) | v5 API is gone since v6 |
 | Build | Webpack 4, webpack-dev-server 3, Babel | Slow, unmaintained, and Dependabot keeps flagging them |
 | Language | TypeScript 4.3, type-check never runs in the build | Type errors can ship |
 | Quality | No tests, lint, formatter or CI | No safety net for future features |
@@ -23,7 +23,7 @@ As a result, every new feature starts with fighting the tooling, and the repo is
 
 Ship a modern, safe baseline today, so the next feature starts with building, not fighting the tooling.
 
-1. Current stack: Vite, the latest React, React Router v7 and TypeScript 6.0.
+1. Current stack: Vite, the latest React, React Router v8 and TypeScript 6.0.
 2. Robust types: data from GitHub and the URL is validated with Zod, and the compiler enforces current conventions.
 3. Guardrails: lint, format and type-check run in CI on every pull request.
 4. No leaked credentials in the code or the live app.
@@ -42,7 +42,7 @@ Ship a modern, safe baseline today, so the next feature starts with building, no
 | UI library | React 16.13 | Latest stable React (19.x at time of writing; confirm on install), `createRoot` |
 | Language | TypeScript 4.3, not checked in build | TypeScript 6.0, the newest version typescript-eslint supports (TS 7 once it does). `tsc --noEmit` runs as part of `build` |
 
-Routing moves from react-router-dom 5 to React Router v7 in declarative mode (`<BrowserRouter>` + `<Routes>`). `Switch` becomes `Routes`, `component=` becomes `element=`, and `location`/`history` props become `useLocation`/`useNavigate`/`useSearchParams`. Framework mode (loaders, SSR) stays out of scope.
+Routing moves from react-router-dom 5 to React Router v8 in declarative mode (`<BrowserRouter>` + `<Routes>`). `Switch` becomes `Routes`, `component=` becomes `element=`, and `location`/`history` props become `useLocation`/`useNavigate`/`useSearchParams`. Framework mode (loaders, SSR) stays out of scope. v8 (8.0.0, June 2026) was chosen over v7 on 2026-12-12: it is the current major, its breaking changes only touch framework and data modes, and `react-router-dom` is gone, so everything imports from `react-router`.
 
 GitHub API calls go unauthenticated. The hardcoded `client_id`/`client_secret` are removed from the code. They belong to an OAuth app outside this account, so there is nothing to revoke on our side. The app accepts GitHub's limit of 60 requests per hour per visitor IP. When the limit is hit, it shows a clear message that includes the reset time. A token proxy (Netlify function) is deferred to a later feature.
 
@@ -92,7 +92,7 @@ The target is to finish in one day, on 2026-12-12, as a single upgrade pull requ
 1. Remove the hardcoded OAuth credentials from the code.
 2. Replace Webpack and Babel with Vite. Move `index.html` to the root and `_redirects` into `public/`. Upgrade TypeScript and `tsconfig`.
 3. Upgrade to the latest React (`createRoot`) and `react-icons`.
-4. Migrate routing to React Router v7.
+4. Migrate routing to React Router v8. Replace `query-string` with `useSearchParams`.
 5. Add Zod schemas for the GitHub API and the Results query.
 6. Apply the TypeScript conventions (enums, prefixes, stricter flags).
 7. Add ESLint and Prettier, and fix the findings.

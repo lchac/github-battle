@@ -1,12 +1,14 @@
 import React from 'react';
 import ThemeContext from '../contexts/theme'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 import { INavProps } from '../types/nav';
 import { ETheme } from '../types/global';
 
 const activeStyle = {
     color: 'rgb(187, 46, 31)'
 }
+
+const navLinkStyle = ({ isActive }: { isActive: boolean }) => isActive ? activeStyle : undefined
 
 export default function Nav({ toggleTheme } : INavProps) {
 
@@ -18,8 +20,8 @@ export default function Nav({ toggleTheme } : INavProps) {
                 <li>
                     <NavLink
                         to='/'
-                        exact
-                        activeStyle={activeStyle}
+                        end
+                        style={navLinkStyle}
                         className='nav-link'>
                         Popular
                             </NavLink>
@@ -27,7 +29,7 @@ export default function Nav({ toggleTheme } : INavProps) {
                 <li>
                     <NavLink
                         to='/battle'
-                        activeStyle={activeStyle}
+                        style={navLinkStyle}
                         className='nav-link'>
                         Battle
                                 </NavLink>
