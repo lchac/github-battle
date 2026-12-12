@@ -8,14 +8,14 @@ GitHub Battle is a small React single-page app (about 560 lines of components) d
 
 The source is already TypeScript in strict mode. The runtime and toolchain around it are five years old:
 
-| Area | Today | Problem |
-| --- | --- | --- |
-| UI library | React 16.13, `ReactDOM.render` | Two majors behind, so no concurrent features or current types |
-| Routing | react-router-dom 5 (`Switch`, `component=`) | v5 API is gone since v6 |
-| Build | Webpack 4, webpack-dev-server 3, Babel | Slow, unmaintained, and Dependabot keeps flagging them |
-| Language | TypeScript 4.3, type-check never runs in the build | Type errors can ship |
-| Quality | No tests, lint, formatter or CI | No safety net for future features |
-| Secrets | GitHub OAuth `client_secret` hardcoded in `app/utils/api.ts` and committed | The credential is public and belongs to an OAuth app outside this account (likely the course's). It must leave the code |
+| Area       | Today                                                                      | Problem                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| UI library | React 16.13, `ReactDOM.render`                                             | Two majors behind, so no concurrent features or current types                                                           |
+| Routing    | react-router-dom 5 (`Switch`, `component=`)                                | v5 API is gone since v6                                                                                                 |
+| Build      | Webpack 4, webpack-dev-server 3, Babel                                     | Slow, unmaintained, and Dependabot keeps flagging them                                                                  |
+| Language   | TypeScript 4.3, type-check never runs in the build                         | Type errors can ship                                                                                                    |
+| Quality    | No tests, lint, formatter or CI                                            | No safety net for future features                                                                                       |
+| Secrets    | GitHub OAuth `client_secret` hardcoded in `app/utils/api.ts` and committed | The credential is public and belongs to an OAuth app outside this account (likely the course's). It must leave the code |
 
 As a result, every new feature starts with fighting the tooling, and the repo is unsafe to share as-is.
 
@@ -36,11 +36,11 @@ Ship a modern, safe baseline today, so the next feature starts with building, no
 
 ## Scope
 
-| Area | From | To |
-| --- | --- | --- |
-| Build and dev server | Webpack 4, webpack-dev-server 3, Babel, copy/html plugins | Vite with the React plugin. Babel and all Webpack config are removed |
-| UI library | React 16.13 | Latest stable React (19.x at time of writing; confirm on install), `createRoot` |
-| Language | TypeScript 4.3, not checked in build | TypeScript 6.0, the newest version typescript-eslint supports (TS 7 once it does). `tsc --noEmit` runs as part of `build` |
+| Area                 | From                                                      | To                                                                                                                        |
+| -------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Build and dev server | Webpack 4, webpack-dev-server 3, Babel, copy/html plugins | Vite with the React plugin. Babel and all Webpack config are removed                                                      |
+| UI library           | React 16.13                                               | Latest stable React (19.x at time of writing; confirm on install), `createRoot`                                           |
+| Language             | TypeScript 4.3, not checked in build                      | TypeScript 6.0, the newest version typescript-eslint supports (TS 7 once it does). `tsc --noEmit` runs as part of `build` |
 
 Routing moves from react-router-dom 5 to React Router v8 in declarative mode (`<BrowserRouter>` + `<Routes>`). `Switch` becomes `Routes`, `component=` becomes `element=`, and `location`/`history` props become `useLocation`/`useNavigate`/`useSearchParams`. Framework mode (loaders, SSR) stays out of scope. v8 (8.0.0, June 2026) was chosen over v7 on 2026-12-12: it is the current major, its breaking changes only touch framework and data modes, and `react-router-dom` is gone, so everything imports from `react-router`.
 
@@ -102,9 +102,9 @@ If the day runs short, steps 1â€“4 and 8 are the minimum shippable cut. Steps 5â
 
 ## Risks
 
-| Risk | Impact | Mitigation |
-| --- | --- | --- |
-| No automated tests | Regressions are caught only by manual checks | Manual checklist in Success criteria; tests are the first follow-up |
-| Unauthenticated 60 requests/hour limit | Heavy use or shared IPs hit errors | Readable rate-limit message; token proxy as a later feature |
-| Third-party credentials stay in git history | We cannot revoke them. They raise API rate limits but grant no account access | Remove them from the code. A history rewrite is not needed |
-| Netlify build settings still point to Webpack | Deploy fails after merge | Check the deploy preview on the PR before merging |
+| Risk                                          | Impact                                                                        | Mitigation                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| No automated tests                            | Regressions are caught only by manual checks                                  | Manual checklist in Success criteria; tests are the first follow-up |
+| Unauthenticated 60 requests/hour limit        | Heavy use or shared IPs hit errors                                            | Readable rate-limit message; token proxy as a later feature         |
+| Third-party credentials stay in git history   | We cannot revoke them. They raise API rate limits but grant no account access | Remove them from the code. A history rewrite is not needed          |
+| Netlify build settings still point to Webpack | Deploy fails after merge                                                      | Check the deploy preview on the PR before merging                   |

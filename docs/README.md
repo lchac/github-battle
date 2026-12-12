@@ -2,8 +2,8 @@
 
 Software engineering documents for GitHub Battle. Add every new document to the index below.
 
-| Document | What it covers | Status |
-| --- | --- | --- |
+| Document                                         | What it covers                                                                                       | Status              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------- |
 | [Product brief: modernization](product-brief.md) | Why and how the 2020 stack moves to Vite, latest React, React Router v8, Zod, ESLint/Prettier and CI | Approved 2026-12-12 |
 
 ## Where things go

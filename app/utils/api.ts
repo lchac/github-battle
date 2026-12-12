@@ -24,9 +24,10 @@ function rateLimitMessage(res: Response): string | null {
         return null
     }
 
-    const resetAt = Number.isFinite(reset) && reset > 0
-        ? ` Try again after ${new Date(reset * 1000).toLocaleTimeString()}.`
-        : ' Try again later.'
+    const resetAt =
+        Number.isFinite(reset) && reset > 0
+            ? ` Try again after ${new Date(reset * 1000).toLocaleTimeString()}.`
+            : ' Try again later.'
 
     return `GitHub API rate limit reached (60 requests per hour).${resetAt}`
 }
@@ -41,7 +42,9 @@ async function getJson<T>(url: string, schema: z.ZodType<T>, notFoundMessage?: s
         if (res.status === 404 && notFoundMessage) throw new Error(notFoundMessage)
 
         const apiError = githubErrorSchema.safeParse(body)
-        throw new Error(apiError.success ? apiError.data.message : `GitHub API error (${res.status})`)
+        throw new Error(
+            apiError.success ? apiError.data.message : `GitHub API error (${res.status})`,
+        )
     }
 
     const parsed = schema.safeParse(body)
@@ -86,7 +89,10 @@ async function getUserData(username: string): Promise<Player> {
     }
 }
 
-export async function battle(playerOne: string, playerTwo: string): Promise<[winner: Player, loser: Player]> {
+export async function battle(
+    playerOne: string,
+    playerTwo: string,
+): Promise<[winner: Player, loser: Player]> {
     const [one, two] = await Promise.all([getUserData(playerOne), getUserData(playerTwo)])
 
     return one.score >= two.score ? [one, two] : [two, one]
@@ -100,7 +106,10 @@ export async function fetchPopularRepos(language: string): Promise<Repo[]> {
         type: 'Repositories',
     })
 
-    const { items } = await getJson(`${API_URL}/search/repositories?${params}`, searchReposResponseSchema)
+    const { items } = await getJson(
+        `${API_URL}/search/repositories?${params}`,
+        searchReposResponseSchema,
+    )
 
     return items
 }

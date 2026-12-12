@@ -9,7 +9,7 @@ type TooltipProps = {
 const styles = {
     container: {
         position: 'relative',
-        display: 'flex'
+        display: 'flex',
     },
     tooltip: {
         boxSizing: 'border-box',
@@ -25,16 +25,15 @@ const styles = {
         color: '#fff',
         textAlign: 'center',
         fontSize: '14px',
-    }
+    },
 } satisfies Record<string, CSSProperties>
-
 
 export default function Tooltip({ text, children }: TooltipProps) {
     const [hovering, attrs] = useHover()
 
     return (
         <div style={styles.container} {...attrs}>
-            {hovering === true && <div style={styles.tooltip}>{text}</div>}
+            {hovering && <div style={styles.tooltip}>{text}</div>}
             {children}
         </div>
     )

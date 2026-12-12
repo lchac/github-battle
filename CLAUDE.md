@@ -7,11 +7,12 @@ A modernization is underway. Before touching build, routing, types, dependencies
 ## Commits and branches
 
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): subject`.
-  - Types: `feat`, `fix`, `refactor`, `perf`, `style`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
-  - Scope is optional and names the area: `api`, `popular`, `battle`, `results`, `routing`, `deps`, `docs`.
-  - Subject: imperative, lowercase, no trailing period, 72 characters max.
-  - Breaking changes: `type!:` plus a `BREAKING CHANGE:` footer.
+    - Types: `feat`, `fix`, `refactor`, `perf`, `style`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
+    - Scope is optional and names the area: `api`, `popular`, `battle`, `results`, `routing`, `deps`, `docs`.
+    - Subject: imperative, lowercase, no trailing period, 72 characters max.
+    - Breaking changes: `type!:` plus a `BREAKING CHANGE:` footer.
 - One logical change per commit.
+- Before each commit, `npm run lint`, `npm run format:check` and `npm run build` pass (`npm run format` fixes formatting).
 - Branch names: `type/short-kebab-description`, e.g. `feat/battle-share-link`.
 
 ## Code rules

@@ -24,26 +24,27 @@ type PopularState = {
 }
 
 type PopularAction =
-    | { type: 'success'; language: Language; repos: Repo[] }
-    | { type: 'error'; error: string }
+    { type: 'success'; language: Language; repos: Repo[] } | { type: 'error'; error: string }
 
 function LanguagesNav({ selected, onUpdateLanguage }: LanguagesNavProps) {
-    
     return (
         <ul className='flex-center'>
-            { languages.map((language) => {
-                const style: React.CSSProperties = language === selected ? { color: 'rgb(187, 46, 31)' } : {}
-                
+            {languages.map((language) => {
+                const style: React.CSSProperties =
+                    language === selected ? { color: 'rgb(187, 46, 31)' } : {}
+
                 return (
                     <li key={language}>
-                        <button className='btn-clear nav-link'
+                        <button
+                            className='btn-clear nav-link'
                             onClick={() => onUpdateLanguage(language)}
-                            style={style}>
+                            style={style}
+                        >
                             {language}
                         </button>
-                    </li>)
-                })
-            }
+                    </li>
+                )
+            })}
         </ul>
     )
 }
@@ -61,14 +62,13 @@ function ReposGrid({ repos }: ReposGridProps) {
                             header={`#${index + 1}`}
                             avatar={avatar_url}
                             href={html_url}
-                            name={login}>
+                            name={login}
+                        >
                             <ul className='card-list'>
                                 <li>
                                     <Tooltip text='Github username'>
                                         <FaUser color='rgb(255, 191, 116)' size={22} />
-                                        <a href={`https://github.com/${login}`} >
-                                            {login}
-                                        </a>
+                                        <a href={`https://github.com/${login}`}>{login}</a>
                                     </Tooltip>
                                 </li>
                                 <li>
@@ -105,23 +105,21 @@ function popularReducer(state: PopularState, action: PopularAction): PopularStat
 }
 
 export default function Popular() {
-
     const [selectedLanguage, setSelectedLanguage] = React.useState<Language>('All')
 
-    const [state, dispatch] = React.useReducer(
-        popularReducer,
-        { error: null, repos: {} }
-    )
+    const [state, dispatch] = React.useReducer(popularReducer, { error: null, repos: {} })
 
     const fetchedLanguages = React.useRef<Language[]>([])
 
     React.useLayoutEffect(() => {
-        if (fetchedLanguages.current.includes(selectedLanguage) === false) {
+        if (!fetchedLanguages.current.includes(selectedLanguage)) {
             fetchedLanguages.current.push(selectedLanguage)
 
             fetchPopularRepos(selectedLanguage)
-                .then(repos => dispatch({ type: 'success', language: selectedLanguage, repos }))
-                .catch((error: unknown) => dispatch({ type: 'error', error: getErrorMessage(error) }))
+                .then((repos) => dispatch({ type: 'success', language: selectedLanguage, repos }))
+                .catch((error: unknown) =>
+                    dispatch({ type: 'error', error: getErrorMessage(error) }),
+                )
         }
     }, [fetchedLanguages, selectedLanguage])
 
@@ -130,15 +128,11 @@ export default function Popular() {
 
     return (
         <React.Fragment>
-            <LanguagesNav
-                selected={selectedLanguage}
-                onUpdateLanguage={setSelectedLanguage}
-            />
+            <LanguagesNav selected={selectedLanguage} onUpdateLanguage={setSelectedLanguage} />
 
             {isLoading && <Loading text='Fetching Repos' />}
             {state.error && <p className='center-text error'>{state.error}</p>}
             {repos && <ReposGrid repos={repos} />}
-
         </React.Fragment>
     )
 }

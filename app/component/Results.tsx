@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'
 import { battle, getErrorMessage } from '../utils/api'
 import { battleParamsSchema } from '../schemas/battle'
 import { FaCompass, FaBriefcase, FaUsers, FaUserFriends, FaUser } from 'react-icons/fa'
@@ -19,8 +19,7 @@ type ResultsState =
     | { status: 'success'; winner: Player; loser: Player }
 
 type ResultsAction =
-    | { type: 'success'; winner: Player; loser: Player }
-    | { type: 'error'; error: string }
+    { type: 'success'; winner: Player; loser: Player } | { type: 'error'; error: string }
 
 function ProfileList({ profile }: ProfileListProps) {
     return (
@@ -56,7 +55,6 @@ function ProfileList({ profile }: ProfileListProps) {
         </ul>
     )
 }
-
 
 function battleReducer(_state: ResultsState, action: ResultsAction): ResultsState {
     switch (action.type) {
@@ -103,9 +101,7 @@ export default function Results() {
     }
 
     if (state.status === 'error') {
-        return (
-            <p className='center-text error'>{state.error}</p>
-        )
+        return <p className='center-text error'>{state.error}</p>
     }
 
     const { winner, loser } = state
@@ -119,7 +115,8 @@ export default function Results() {
                     subheader={`Score: ${winner.score.toLocaleString()}`}
                     avatar={winner.profile.avatar_url}
                     href={winner.profile.html_url}
-                    name={winner.profile.login}>
+                    name={winner.profile.login}
+                >
                     <ProfileList profile={winner.profile} />
                 </Card>
                 <Card
@@ -127,13 +124,12 @@ export default function Results() {
                     subheader={`Score: ${loser.score.toLocaleString()}`}
                     avatar={loser.profile.avatar_url}
                     href={loser.profile.html_url}
-                    name={loser.profile.login}>
+                    name={loser.profile.login}
+                >
                     <ProfileList profile={loser.profile} />
                 </Card>
             </div>
-            <Link
-                to='/battle'
-                className='btn dark-btn btn-space'>
+            <Link to='/battle' className='btn dark-btn btn-space'>
                 Reset
             </Link>
         </React.Fragment>
