@@ -1,6 +1,7 @@
 import React from 'react'
 import { FaUserFriends, FaFighterJet, FaTrophy, FaTimesCircle } from 'react-icons/fa'
 import ThemeContext from '../contexts/theme'
+import { githubUsernameSchema } from '../schemas/github'
 import { createSearchParams, Link } from 'react-router'
 
 type PlayerId = 'playerOne' | 'playerTwo'
@@ -46,14 +47,24 @@ function Instructions() {
 
 function PlayerInput({ onSubmit, label }: PlayerInputProps) {
     const [username, setUsername] = React.useState('')
+    const [error, setError] = React.useState<string | null>(null)
 
     const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()
-        onSubmit(username)
+        const result = githubUsernameSchema.safeParse(username)
+
+        if (!result.success) {
+            setError(result.error.issues[0]?.message ?? 'Enter a valid GitHub username.')
+            return
+        }
+
+        onSubmit(result.data)
     }
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setUsername(event.target.value)
+        setError(null)
+    }
 
     const theme = React.useContext(ThemeContext)
 
@@ -80,6 +91,7 @@ function PlayerInput({ onSubmit, label }: PlayerInputProps) {
                     Submit
                 </button>
             </div>
+            {error && <p className='error'>{error}</p>}
         </form>
     )
 }
@@ -94,10 +106,13 @@ function PlayerPreview({ username, onReset, label }: PlayerPreviewProps) {
                 <div className='player-info'>
                     <img
                         className='avatar-small'
-                        src={`https://www.github.com/${username}.png?size=200`}
+                        src={`https://www.github.com/${encodeURIComponent(username)}.png?size=200`}
                         alt={`Avatar for ${username}`}
                     />
-                    <a href={`https://www.github.com/${username}`} className='link'>
+                    <a
+                        href={`https://www.github.com/${encodeURIComponent(username)}`}
+                        className='link'
+                    >
                         {username}
                     </a>
                 </div>
