@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types'
 import useHover from '../hooks/useHover'
 import { ITooltipProps, ITooltipStyles } from '../types/tooltip';
 
@@ -35,9 +34,3 @@ export default function Tooltip({ text, children } : ITooltipProps) {
         </div>
     )
 }
-
-
-Tooltip.propTypes = {
-    text: PropTypes.string.isRequired
-}
-

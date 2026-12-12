@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactDOM from 'react-dom'
+import { createRoot } from 'react-dom/client'
 import './index.css'
 import { ThemeProvider } from './contexts/theme'
 import Nav from './component/Nav'
@@ -37,7 +37,13 @@ function App() {
 }
 
 
-ReactDOM.render(
-    <App />,
-    document.getElementById('app')
+const container = document.getElementById('app')
+if (!container) {
+    throw new Error('Root element #app not found')
+}
+
+createRoot(container).render(
+    <React.StrictMode>
+        <App />
+    </React.StrictMode>
 )

@@ -75,10 +75,20 @@ export default function Results({ location }: IResultsProps) {
     const { playerOne, playerTwo } = queryString.parse(location.search)
 
     React.useEffect(() => {
+        let ignore = false
+
         if (typeof playerOne === 'string' && typeof playerTwo === 'string') {
             battle([playerOne, playerTwo])
-                .then(players => dispatch({ type: EResultsActionType.success, winner: players[0], loser: players[1] }))
-                .catch((message: string) => dispatch({ type: EResultsActionType.error, message }))
+                .then(players => {
+                    if (!ignore) dispatch({ type: EResultsActionType.success, winner: players[0], loser: players[1] })
+                })
+                .catch((message: string) => {
+                    if (!ignore) dispatch({ type: EResultsActionType.error, message })
+                })
+        }
+
+        return () => {
+            ignore = true
         }
     }, [playerOne, playerTwo])
 
