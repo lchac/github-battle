@@ -20,19 +20,19 @@ Out of scope: authentication, sessions, CSRF, server hardening and SQL, because 
 
 ## Findings
 
-| ID  | Severity | Finding                                                                      | Status                     |
-| --- | -------- | ---------------------------------------------------------------------------- | -------------------------- |
-| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)     |
-| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting) |
-| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting) |
-| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Open, validation PR        |
-| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Open, validation PR        |
-| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Open, CI hardening PR      |
-| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Open, CI hardening PR      |
-| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                   |
-| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting) |
-| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                     |
-| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                     |
+| ID  | Severity | Finding                                                                      | Status                           |
+| --- | -------- | ---------------------------------------------------------------------------- | -------------------------------- |
+| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)           |
+| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting)       |
+| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting)       |
+| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Fixed 2026-12-12 (validation PR) |
+| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Fixed 2026-12-12 (validation PR) |
+| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Open, CI hardening PR            |
+| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Open, CI hardening PR            |
+| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                         |
+| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting)       |
+| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                           |
+| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                           |
 
 ### M1. No security headers apart from HSTS
 
@@ -68,6 +68,8 @@ Mitigations already in place: React 19 replaces `javascript:` URLs in `href` and
 
 Recommendation: restrict the URL schemas to `https:` (for example `z.url({ protocol: /^https$/ })`) as defense in depth, matching the validated-boundary rule in `CLAUDE.md`.
 
+Fixed 2026-12-12: `html_url` must be `https:` on `github.com`, and `avatar_url` must be `https:` on `avatars.githubusercontent.com`. Other schemes, hosts and lookalike domains are rejected. Checked against live profile and search responses.
+
 ### L2. Usernames from the URL are only trimmed, not validated
 
 `battleParamsSchema` accepts any non-empty string. API paths encode it with `encodeURIComponent`, so there is no path injection into `api.github.com`. However:
@@ -76,6 +78,8 @@ Recommendation: restrict the URL schemas to `https:` (for example `z.url({ proto
 - Battle builds `https://www.github.com/${username}` links and image URLs from typed input without encoding. The input is self-typed, and the host is fixed.
 
 Recommendation: validate usernames against GitHub's rules (`^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$`) in one schema, used by Battle and Results.
+
+Fixed 2026-12-12: one `githubUsernameSchema` (letter or digit first, then letters, digits and hyphens, 39 max) validates the results query and the Battle form. Spaces, sentences, `../` and HTML are rejected. Battle also encodes usernames in its `github.com` URLs.
 
 ### L3. GitHub Actions are pinned to major tags
 
