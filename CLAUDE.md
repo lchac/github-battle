@@ -28,3 +28,6 @@ The stack was modernized in December 2026 (#10). Before touching build, routing,
 ## Docs
 
 Engineering documents live in `docs/`, indexed in `docs/README.md`. When you write one, add it to that index. Record each architecture decision as an ADR in `docs/adr/`.
+
+- A change to behavior, scripts, config, dependencies or a recorded decision updates the docs that describe it in the same PR.
+- When a roadmap item ships, and before a release, review every doc against the app: report discrepancies first, then fix them in one docs PR.
