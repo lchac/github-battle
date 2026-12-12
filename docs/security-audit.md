@@ -22,7 +22,7 @@ Out of scope: authentication, sessions, CSRF, server hardening and SQL, because 
 
 | ID  | Severity | Finding                                                                      | Status                     |
 | --- | -------- | ---------------------------------------------------------------------------- | -------------------------- |
-| M1  | Medium   | No security headers apart from HSTS                                          | Open, headers PR           |
+| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)     |
 | M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting) |
 | M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting) |
 | L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Open, validation PR        |
@@ -41,6 +41,8 @@ Production sends `strict-transport-security: max-age=31536000; includeSubDomains
 Impact: no second line of defense if an injection bug ever lands, and the site can be framed by any page (clickjacking). The app has no sensitive actions, so the framing risk is low.
 
 Recommendation: add `public/_headers` with a CSP allowing `'self'`, `connect-src https://api.github.com` and `img-src` for GitHub avatars (`avatars.githubusercontent.com`, `github.com`), plus `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a minimal `Permissions-Policy`. Check with Mozilla HTTP Observatory.
+
+Fixed 2026-12-12 in #17: `public/_headers` sets a strict CSP (`script-src 'self'`, `style-src 'self'`, GitHub avatar hosts for images, `api.github.com` for fetch, `frame-ancestors 'none'`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`. Mozilla HTTP Observatory on the deploy preview: A+ (130/100, 12/12 tests). On Deploy Preview URLs only, the CSP blocks Netlify's injected review toolbar (inline `style` and an `app.netlify.com` frame). Production doesn't get that script.
 
 ### M2. Secret scanning and push protection are off
 
