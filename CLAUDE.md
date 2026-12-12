@@ -1,0 +1,26 @@
+# GitHub Battle
+
+Client-side React SPA: browse popular GitHub repos by language, and battle two GitHub users (score = followers × 3 + total stars). No backend. It calls the public GitHub REST API unauthenticated and deploys to Netlify.
+
+A modernization is underway. Before touching build, routing, types, dependencies or tooling, read `docs/product-brief.md`: it holds the target stack, the decisions and their reasons. Scripts and versions live in `package.json` and `.nvmrc`.
+
+## Commits and branches
+
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): subject`.
+  - Types: `feat`, `fix`, `refactor`, `perf`, `style`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
+  - Scope is optional and names the area: `api`, `popular`, `battle`, `results`, `routing`, `deps`, `docs`.
+  - Subject: imperative, lowercase, no trailing period, 72 characters max.
+  - Breaking changes: `type!:` plus a `BREAKING CHANGE:` footer.
+- One logical change per commit.
+- Branch names: `type/short-kebab-description`, e.g. `feat/battle-share-link`.
+
+## Code rules
+
+- Data from outside the app (GitHub API responses, URL params) is parsed with a Zod schema at the boundary; TypeScript types are inferred from the schema with `z.infer`.
+- Types are explicit and honest: `unknown` plus narrowing where a type is not known, nullable where GitHub can send `null`.
+- Use string-literal unions or `as const` objects for fixed sets of values, and plain names for types (`Repo`, `Player`).
+- Credentials stay out of the source; anything secret goes through Netlify environment variables and a server-side function.
+
+## Docs
+
+Engineering documents live in `docs/`, indexed in `docs/README.md`. When you write one, add it to that index. Record each architecture decision as an ADR in `docs/adr/`.
