@@ -20,19 +20,19 @@ Out of scope: authentication, sessions, CSRF, server hardening and SQL, because 
 
 ## Findings
 
-| ID  | Severity | Finding                                                                      | Status                           |
-| --- | -------- | ---------------------------------------------------------------------------- | -------------------------------- |
-| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)           |
-| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting)       |
-| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting)       |
-| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Fixed 2026-12-12 (validation PR) |
-| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Fixed 2026-12-12 (validation PR) |
-| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Open, CI hardening PR            |
-| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Open, CI hardening PR            |
-| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                         |
-| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting)       |
-| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                           |
-| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                           |
+| ID  | Severity | Finding                                                                      | Status                             |
+| --- | -------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| M1  | Medium   | No security headers apart from HSTS                                          | Fixed 2026-12-12 (#17)             |
+| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting)         |
+| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting)         |
+| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Fixed 2026-12-12 (#18)             |
+| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Fixed 2026-12-12 (#18)             |
+| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Fixed 2026-12-12 (CI hardening PR) |
+| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Fixed 2026-12-12 (CI hardening PR) |
+| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                           |
+| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting)         |
+| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                             |
+| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                             |
 
 ### M1. No security headers apart from HSTS
 
@@ -87,11 +87,15 @@ Fixed 2026-12-12: one `githubUsernameSchema` (letter or digit first, then letter
 
 Recommendation: pin to full commit SHAs with a version comment. The existing Dependabot `github-actions` config keeps them updated. Optionally restrict allowed actions to GitHub-owned and verified creators.
 
+Fixed 2026-12-12: all actions are pinned to full commit SHAs with the version in a comment (`actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, `zizmorcore/zizmor-action` v0.9.2). A new CI job runs zizmor 1.33.1 on every pull request and push to `main`. Dependabot now waits 7 days before proposing a new release. zizmor reported 10 findings on `main` (4 high, 2 medium, 2 low) and none after the fix, including with `--persona auditor`.
+
 ### L4. `actions/checkout` keeps the token in `.git/config`
 
 `persist-credentials` defaults to `true`, so the job token stays on disk for later steps, including `npm ci` install scripts. Impact is limited by the read-only token.
 
 Recommendation: set `persist-credentials: false` on both checkouts.
+
+Fixed 2026-12-12: `persist-credentials: false` on every checkout. PR commit SHAs reach commitlint through environment variables instead of inline `${{ }}` expressions.
 
 ### L5. Third-party OAuth credentials remain in git history
 
@@ -131,4 +135,4 @@ Checked by the owner in the Netlify UI on 2026-12-12 (screenshots):
 
 ## How this audit was done
 
-`npm audit` (all and `--omit=dev`), `npm install-scripts ls`, a lockfile source and integrity check, GitHub REST API (`security_and_analysis`, Dependabot alerts, Actions permissions, collaborators, keys, hooks, branch protection), a regex scan of all git history for tokens and keys, `curl` of production headers, the bundle, and the HTTP redirect, a Zod scheme test, and a review of `app/`, `ci.yml`, `dependabot.yml` and `netlify.toml`. gitleaks, zizmor and Mozilla Observatory weren't run, because none are installed and Observatory needs the URL submitted to its site. Run them when the fixes land.
+`npm audit` (all and `--omit=dev`), `npm install-scripts ls`, a lockfile source and integrity check, GitHub REST API (`security_and_analysis`, Dependabot alerts, Actions permissions, collaborators, keys, hooks, branch protection), a regex scan of all git history for tokens and keys, `curl` of production headers, the bundle, and the HTTP redirect, a Zod scheme test, and a review of `app/`, `ci.yml`, `dependabot.yml` and `netlify.toml`. gitleaks, zizmor and Mozilla Observatory weren't run during the audit. Later, Observatory scored the headers fix A+ (M1), and zizmor checked and now guards the workflows (L3, L4). gitleaks is still to run.
