@@ -1,24 +1,4 @@
 {
-    "compilerOptions": {
-        "target": "ES2022",
-        "lib": ["ES2022", "DOM", "DOM.Iterable"],
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "jsx": "react-jsx",
-        "types": ["vite/client"],
-        "noEmit": true,
-        "isolatedModules": true,
-        "skipLibCheck": true,
-        "forceConsistentCasingInFileNames": true,
-
-        "strict": true,
-        "noUnusedLocals": true,
-        "noUnusedParameters": true,
-        "noImplicitReturns": true,
-        "noFallthroughCasesInSwitch": true,
-        "noUncheckedIndexedAccess": true,
-        "erasableSyntaxOnly": true,
-        "verbatimModuleSyntax": true
-    },
-    "include": ["app", "vite.config.ts"]
+    "files": [],
+    "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
 }

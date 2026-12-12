@@ -277,3 +277,10 @@ li {
     background: #292929;
     color: #4a4a4a;
 }
+
+.footer {
+    margin: 60px 0 20px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.6;
+}

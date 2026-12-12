@@ -1,5 +1,6 @@
 import React from 'react'
 import ThemeContext, { type Theme } from './contexts/theme'
+import Footer from './component/Footer'
 import Nav from './component/Nav'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Loading from './component/Loading'
@@ -26,6 +27,7 @@ export default function App() {
                                 <Route path='*' element={<h1>404</h1>} />
                             </Routes>
                         </React.Suspense>
+                        <Footer />
                     </div>
                 </div>
             </ThemeContext>
