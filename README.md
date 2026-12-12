@@ -27,7 +27,7 @@ Then open http://localhost:5173.
 | `npm run dev`                     | Start the Vite dev server               |
 | `npm run build`                   | Type-check, then build to `dist/`       |
 | `npm run preview`                 | Serve the production build locally      |
-| `npm run typecheck`               | Run `tsc --noEmit`                      |
+| `npm run typecheck`               | Run `tsc -b` (app and Vite config)      |
 | `npm run lint`                    | Run ESLint                              |
 | `npm run format` / `format:check` | Format with Prettier / check formatting |
 
@@ -35,10 +35,14 @@ Then open http://localhost:5173.
 
 The app calls the public GitHub REST API without credentials, so each visitor gets 60 requests per hour. A battle uses 4 requests and each Popular language uses 1. In development, React StrictMode runs effects twice, so battles use 8. When the limit is hit, the app shows when it resets.
 
+## Security headers
+
+`public/_headers` sets a strict Content Security Policy and other security headers on Netlify. The policy only allows images from GitHub's avatar hosts and API calls to `api.github.com`. If you load anything from a new host, add it to the policy, or the browser will block it. `vite dev` doesn't apply these headers, so check a deploy preview.
+
 ## Contributing
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). CI checks them with commitlint on every pull request.
-- Every pull request must pass type-check, lint, format check and build.
+- Every pull request must pass type-check, lint, format check and build. CI also runs [zizmor](https://docs.zizmor.sh/) on the workflows.
 - Engineering docs (product brief, specs, ADRs) live in [`docs/`](docs/README.md). Agent rules live in [`CLAUDE.md`](CLAUDE.md).
 
 ## History
