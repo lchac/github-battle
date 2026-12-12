@@ -20,19 +20,19 @@ Out of scope: authentication, sessions, CSRF, server hardening and SQL, because 
 
 ## Findings
 
-| ID  | Severity | Finding                                                                      | Status                |
-| --- | -------- | ---------------------------------------------------------------------------- | --------------------- |
-| M1  | Medium   | No security headers apart from HSTS                                          | Open, headers PR      |
-| M2  | Medium   | Secret scanning and push protection are off                                  | Open, repo setting    |
-| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Open, repo setting    |
-| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Open, validation PR   |
-| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Open, validation PR   |
-| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Open, CI hardening PR |
-| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Open, CI hardening PR |
-| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted              |
-| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Open, repo setting    |
-| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                |
-| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                |
+| ID  | Severity | Finding                                                                      | Status                     |
+| --- | -------- | ---------------------------------------------------------------------------- | -------------------------- |
+| M1  | Medium   | No security headers apart from HSTS                                          | Open, headers PR           |
+| M2  | Medium   | Secret scanning and push protection are off                                  | Fixed 2026-12-12 (setting) |
+| M3  | Medium   | Default GitHub Actions token has write access and can approve PRs            | Fixed 2026-12-12 (setting) |
+| L1  | Low      | URL schemas accept any scheme (`javascript:`, `data:`, `http:`)              | Open, validation PR        |
+| L2  | Low      | Usernames from the URL are only trimmed, not validated                       | Open, validation PR        |
+| L3  | Low      | GitHub Actions are pinned to major tags, not commit SHAs                     | Open, CI hardening PR      |
+| L4  | Low      | `actions/checkout` keeps the token in `.git/config` during jobs              | Open, CI hardening PR      |
+| L5  | Low      | Third-party OAuth credentials remain in git history                          | Accepted                   |
+| L6  | Low      | 35 stale Dependabot alerts are open, and Dependabot security updates are off | Fixed 2026-12-12 (setting) |
+| C1  | Manual   | 2FA on the GitHub and Netlify accounts                                       | Passed                     |
+| C2  | Manual   | Netlify deploy previews for fork PRs and build environment variables         | Passed                     |
 
 ### M1. No security headers apart from HSTS
 
@@ -48,11 +48,15 @@ Recommendation: add `public/_headers` with a CSP allowing `'self'`, `connect-src
 
 Recommendation: enable secret scanning and push protection in Settings → Code security.
 
+Fixed 2026-12-12: secret scanning and push protection enabled (verified with the API: both `enabled`).
+
 ### M3. Default GitHub Actions token has write access and can approve PRs
 
 The repo's default workflow permissions are `write`, and `can_approve_pull_request_reviews` is `true`. `ci.yml` overrides this with `permissions: contents: read`, so today's CI is fine. Any future workflow without its own `permissions` block would get a write token.
 
 Recommendation: set the default to read-only and turn off "Allow GitHub Actions to create and approve pull requests". release-please (roadmap item 4) uses its own token, so it doesn't need either.
+
+Fixed 2026-12-12: default workflow permissions set to `read`, and Actions can no longer approve pull requests (verified with the API).
 
 ### L1. URL schemas accept any scheme
 
@@ -94,6 +98,8 @@ Decision (2026-12-12): **accepted**. History is not rewritten. Reasons: a rewrit
 35 open alerts (5 critical, 10 high, 10 moderate, 10 low) all point at packages removed with Webpack (`webpack-dev-server`, `node-forge`, `elliptic`, `loader-utils`…) or at patched versions now in the lockfile (`ansi-regex` 6.6.0, `json5` 2.2.3, `postcss` 8.5.35). `npm audit` on `main` reports 0 vulnerabilities. The alerts haven't auto-closed, and the dependency graph SBOM endpoint returns 404, so GitHub may not have re-analyzed the lockfile. Separately, `dependabot_security_updates` is `disabled`: security fixes only come with the monthly version updates.
 
 Recommendation: confirm the dependency graph is on and re-analyzing, dismiss or close the stale alerts so real ones stand out, and enable Dependabot security updates.
+
+Fixed 2026-12-12: Dependabot security updates enabled. The 35 stale alerts were dismissed with a reason and comment: 31 as `not_used` (packages removed in #10) and 4 as `inaccurate` (locked versions outside the vulnerable range). Open alerts: 0.
 
 ### C1. 2FA on the GitHub and Netlify accounts (passed)
 
