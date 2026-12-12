@@ -14,6 +14,7 @@ A modernization is underway. Before touching build, routing, types, dependencies
 - One logical change per commit.
 - Before each commit, `npm run lint`, `npm run format:check` and `npm run build` pass (`npm run format` fixes formatting).
 - Branch names: `type/short-kebab-description`, e.g. `feat/battle-share-link`.
+- Commit locally as you go; pushing needs a human's approval every time. Before any `git push` (force pushes included), name the branch and commits and wait for an explicit yes.
 
 ## Code rules
 
