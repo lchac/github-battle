@@ -66,8 +66,9 @@ Documentation:
 Quality baseline:
 
 - ESLint (flat config) with typescript-eslint and React Hooks rules, plus Prettier for formatting.
-- GitHub Actions CI on every pull request runs type-check, lint and build. A failing step blocks merge.
-- Netlify keeps doing deploys.
+- GitHub Actions CI on every pull request runs type-check, lint, format check and build. A failing step blocks merge.
+- commitlint (`@commitlint/config-conventional`, header up to 72 characters) checks every commit in a pull request in CI. There is no local git hook. Dependabot uses `build`/`ci` prefixes, so its PRs pass.
+- Netlify keeps doing deploys. Build settings live in `netlify.toml`, and Node comes from `.nvmrc`.
 - Automated tests are deferred to a later iteration.
 
 ## Success criteria
@@ -96,7 +97,7 @@ The target is to finish in one day, on 2026-12-12, as a single upgrade pull requ
 5. Add Zod schemas for the GitHub API and the Results query.
 6. Apply the TypeScript conventions (enums, prefixes, stricter flags).
 7. Add ESLint and Prettier, and fix the findings.
-8. Add GitHub Actions CI. Update Netlify build settings (Node version, `npm run build`, publish `dist`). Verify the deploy preview. Rewrite the README.
+8. Add GitHub Actions CI with commitlint. Move Netlify build settings into `netlify.toml`. Verify the deploy preview. Rewrite the README.
 
 If the day runs short, steps 1–4 and 8 are the minimum shippable cut. Steps 5–7 can follow as a second pull request.
 
