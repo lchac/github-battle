@@ -9,5 +9,5 @@ export default function useHover() {
     return [hovering, {
         onMouseOver,
         onMouseOut
-    }]
+    }] as const
 }

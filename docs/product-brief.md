@@ -23,7 +23,7 @@ As a result, every new feature starts with fighting the tooling, and the repo is
 
 Ship a modern, safe baseline today, so the next feature starts with building, not fighting the tooling.
 
-1. Current stack: Vite, the latest React, React Router v7 and the latest TypeScript.
+1. Current stack: Vite, the latest React, React Router v7 and TypeScript 6.0.
 2. Robust types: data from GitHub and the URL is validated with Zod, and the compiler enforces current conventions.
 3. Guardrails: lint, format and type-check run in CI on every pull request.
 4. No leaked credentials in the code or the live app.
@@ -40,7 +40,7 @@ Ship a modern, safe baseline today, so the next feature starts with building, no
 | --- | --- | --- |
 | Build and dev server | Webpack 4, webpack-dev-server 3, Babel, copy/html plugins | Vite with the React plugin. Babel and all Webpack config are removed |
 | UI library | React 16.13 | Latest stable React (19.x at time of writing; confirm on install), `createRoot` |
-| Language | TypeScript 4.3, not checked in build | Latest TypeScript, `tsc --noEmit` runs as part of `build` |
+| Language | TypeScript 4.3, not checked in build | TypeScript 6.0, the newest version typescript-eslint supports (TS 7 once it does). `tsc --noEmit` runs as part of `build` |
 
 Routing moves from react-router-dom 5 to React Router v7 in declarative mode (`<BrowserRouter>` + `<Routes>`). `Switch` becomes `Routes`, `component=` becomes `element=`, and `location`/`history` props become `useLocation`/`useNavigate`/`useSearchParams`. Framework mode (loaders, SSR) stays out of scope.
 
